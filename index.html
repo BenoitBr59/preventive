@@ -1894,7 +1894,24 @@ var VIBRATIONS = {lu: [150], ok: [120, 70, 120], erreur: [400], photo: [70]};
 function vibrer(motif) {
   try { return navigator.vibrate ? navigator.vibrate(motif) : null; } catch (e) { return false; }   // null = non pris en charge
 }
+// Confirmation visuelle : un bref liseré vert (lecture / validation) ou rouge (erreur) autour de l'écran.
+// Indépendante du son et de la vibration : elle marche même si le téléphone est en silencieux.
+var flashEl = null;
+function flashRetour(type) {
+  if (type !== 'lu' && type !== 'ok' && type !== 'erreur') return;
+  try {
+    if (!flashEl) {
+      flashEl = document.createElement('div');
+      flashEl.style.cssText = 'position:fixed;top:0;right:0;bottom:0;left:0;pointer-events:none;z-index:9000;opacity:0;';
+      document.body.appendChild(flashEl);
+    }
+    var c = (type === 'erreur') ? '239,68,68' : '34,197,94';
+    flashEl.style.boxShadow = 'inset 0 0 0 14px rgba(' + c + ',.95), inset 0 0 140px 30px rgba(' + c + ',.55)';
+    if (flashEl.animate) flashEl.animate([{opacity: 1}, {opacity: 0}], {duration: type === 'erreur' ? 700 : 450, easing: 'ease-out'});
+  } catch (e) {}
+}
 function retour(type, sansVib) {
+  flashRetour(type);
   if (!bipOn) return;
   if (!sansVib && VIBRATIONS[type]) vibrer(VIBRATIONS[type]);
   try {
