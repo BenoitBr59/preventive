@@ -1876,10 +1876,14 @@ function bipNote(freq, t, dur, vol) {
   o.connect(gn); gn.connect(audioCtx.destination);
   o.start(t); o.stop(t + dur + 0.02);
 }
-function retour(type) {
+// Vibrations assez longues pour être senties dans la main (en dessous de ~80 ms, beaucoup de téléphones ne bougent presque pas)
+var VIBRATIONS = {lu: [150], ok: [120, 70, 120], erreur: [400], photo: [70]};
+function vibrer(motif) {
+  try { return navigator.vibrate ? navigator.vibrate(motif) : null; } catch (e) { return false; }   // null = non pris en charge
+}
+function retour(type, sansVib) {
   if (!bipOn) return;
-  var vib = {lu: [50], ok: [40, 60, 40], erreur: [250], photo: [30]}[type];
-  try { if (navigator.vibrate && vib) navigator.vibrate(vib); } catch (e) {}
+  if (!sansVib && VIBRATIONS[type]) vibrer(VIBRATIONS[type]);
   try {
     initAudio();
     if (!audioCtx || audioCtx.state !== 'running') return;
@@ -1894,7 +1898,13 @@ function basculerBip() {
   bipOn = !bipOn;
   try { localStorage.setItem('mds_bip', bipOn ? '1' : '0'); } catch (e) {}
   majBipUI();
-  if (bipOn) retour('ok');
+  if (!bipOn) return;
+  // Test : un appui sur la cloche fait vibrer 0,3 s et dit si le navigateur a accepté la vibration
+  retour('ok', true);
+  var v = vibrer([300]);
+  showToast(v === null ? '🔔 Son activé — vibration non prise en charge par ce navigateur'
+          : v ? '🔔 Son et vibration activés — si rien ne vibre, voir réglages du téléphone'
+          : '🔔 Son activé — vibration refusée par le navigateur');
 }
 function majBipUI() {
   var l = document.querySelectorAll('.btnBip');
