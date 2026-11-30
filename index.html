@@ -100,12 +100,12 @@
   </div>
   <div>
     <label class="block text-xs font-medium text-gray-700 mb-1">Zone / Emplacement</label>
-    <input type="text" id="fZone" class="w-full bg-white border border-gray-300 rounded px-3 py-1.5 text-sm" placeholder="Ex: Expédition">
+    <input type="text" id="fZone" autocomplete="off" class="w-full bg-white border border-gray-300 rounded px-3 py-1.5 text-sm" placeholder="Ex: Expédition">
   </div>
   <div>
     <label class="block text-xs font-medium text-gray-700 mb-1">Numéro de Série (S/N)</label>
     <div class="flex">
-      <input type="text" id="fSerial" onchange="serialSaisi()" class="w-full bg-white border border-gray-300 rounded-l px-3 py-1.5 text-sm font-bold" placeholder="S/N" required>
+      <input type="text" id="fSerial" onchange="serialSaisi()" oninput="majuscules(this)" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" class="w-full bg-white border border-gray-300 rounded-l px-3 py-1.5 text-sm font-bold" placeholder="S/N" required>
       <button type="button" onclick="ouvrirScanner()" class="bs rounded-r px-4 text-xs font-bold whitespace-nowrap flex items-center gap-1.5">
         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 5h2M7 5h1M3 5v2M21 5h-2M17 5h-1M21 5v2M3 19h2M7 19h1M3 19v-2M21 19h-2M17 19h-1M21 19v-2"/><rect x="7" y="8" width="10" height="8" rx="1"/><line x1="5" y1="12" x2="7" y2="12"/><line x1="17" y1="12" x2="19" y2="12"/></svg>
         SCANNER
@@ -114,7 +114,7 @@
   </div>
   <div>
     <label class="block text-xs font-medium text-gray-700 mb-1">Modèle (P/N)</label>
-    <input type="text" id="fModele" class="w-full bg-yellow-50 border border-gray-300 rounded px-3 py-1.5 text-sm font-semibold" placeholder="Scanné ou saisi" required>
+    <input type="text" id="fModele" autocomplete="off" autocorrect="off" spellcheck="false" class="w-full bg-yellow-50 border border-gray-300 rounded px-3 py-1.5 text-sm font-semibold" placeholder="Scanné ou saisi" required>
     <select id="fOption" class="w-full bg-white border border-gray-300 rounded px-2 py-1 text-xs mt-1">
       <option value="">Option — Aucune</option>
       <option value="Cutter">Cutter</option>
@@ -125,7 +125,7 @@
   </div>
   <div>
     <label class="block text-xs font-medium text-gray-700 mb-1">Machine ID / Lieu</label>
-    <input type="text" id="fLieu" class="w-full bg-white border border-gray-300 rounded px-3 py-1.5 text-sm" placeholder="ID Interne">
+    <input type="text" id="fLieu" autocomplete="off" class="w-full bg-white border border-gray-300 rounded px-3 py-1.5 text-sm" placeholder="ID Interne">
   </div>
   <div id="rappelPrev" class="md:col-span-2" style="display:none;background:#fff7ed;border:1px solid #fdba74;color:#9a3412;border-radius:6px;padding:8px 10px;font-size:12px;line-height:1.5;"></div>
   <div class="md:col-span-2 grid grid-cols-2 gap-4 bg-white p-3 rounded border border-gray-200">
@@ -138,7 +138,7 @@
       <select id="fDot" onchange="majGenAuto()" class="w-full bg-gray-50 border border-gray-300 rounded px-2 py-1 text-sm"><option>OK</option><option>Dots HS</option><option>Dots usées</option><option>Surchauffe</option></select>
     </div>
     <div>
-      <label class="block text-xs font-medium text-gray-700 mb-1">Pressing Roller</label>
+      <label class="block text-xs font-medium text-gray-700 mb-1">Platen Roller</label>
       <select id="fRoll" onchange="majGenAuto()" class="w-full bg-gray-50 border border-gray-300 rounded px-2 py-1 text-sm"><option>OK</option><option>Manque matière</option><option>Cutter</option></select>
     </div>
     <div>
@@ -174,8 +174,8 @@
             style="flex:1;min-width:0;padding:6px 8px;"
             placeholder="192.168.0."
             oninput="onPrefixEdit()"
-            autocomplete="off">
-          <input type="text" id="fIpSuffix" maxlength="3"
+            inputmode="decimal" autocomplete="off">
+          <input type="text" id="fIpSuffix" maxlength="3" inputmode="numeric" pattern="[0-9]*" autocomplete="off"
             class="bg-white border border-l-0 border-gray-300 rounded-r font-mono font-bold text-gray-900 text-sm"
             style="width:60px;padding:6px 8px;text-align:center;"
             placeholder="XXX"
@@ -187,7 +187,7 @@
     </div>
     <div class="col-span-1">
       <label class="block text-xs font-medium text-gray-700 mb-1">Remarques / Actions</label>
-      <textarea id="fRem" rows="2" class="w-full bg-white border border-gray-300 rounded px-3 py-1 text-sm" style="min-height:34px;resize:vertical;" placeholder="Nettoyage, remplacement pièce..."></textarea>
+      <textarea id="fRem" rows="2" lang="fr" spellcheck="true" autocorrect="on" autocapitalize="sentences" oninput="remSaisie(this, event)" onblur="remFin(this)" class="w-full bg-white border border-gray-300 rounded px-3 py-1 text-sm" style="min-height:34px;resize:vertical;" placeholder="Nettoyage, remplacement pièce..."></textarea>
     </div>
   </div>
   <!-- PHOTO -->
@@ -210,7 +210,7 @@
 <!-- TABLEAU -->
 <div class="flex items-center justify-between mb-2 gap-2">
   <div class="relative flex-1">
-    <input type="text" id="fRecherche" oninput="majTab()" placeholder="🔍 Rechercher (modèle, S/N, lieu, zone...)"
+    <input type="text" id="fRecherche" oninput="majTab()" inputmode="search" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="none" spellcheck="false" placeholder="🔍 Rechercher (modèle, S/N, lieu, zone...)"
       class="w-full bg-white border border-gray-300 rounded px-3 py-1.5 text-xs">
   </div>
   <span id="compteurEquip" class="text-xs font-bold text-gray-500 whitespace-nowrap"></span>
@@ -306,7 +306,10 @@
       <div id="stepLbl" style="color:#93c5fd;font-size:12px;margin-top:2px;">&#201;TAPE 1/2 — Pointez sur le S/N</div>
       <div id="scanCompteur" style="color:#d1d5db;font-size:11px;margin-top:2px;"></div>
     </div>
-    <button type="button" onclick="fermerScanner()" style="background:#dc2626;color:#fff;font-weight:bold;font-size:12px;padding:6px 12px;border-radius:4px;border:none;">&#10005; Fermer</button>
+    <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
+      <button type="button" class="btnBip" onclick="basculerBip()" aria-label="Son et vibration" title="Son et vibration" style="background:#374151;color:#fff;border:none;border-radius:4px;padding:6px 10px;font-size:15px;line-height:1.2;">&#128276;</button>
+      <button type="button" onclick="fermerScanner()" style="background:#dc2626;color:#fff;font-weight:bold;font-size:12px;padding:6px 12px;border-radius:4px;border:none;">&#10005; Fermer</button>
+    </div>
   </div>
   <div id="vidZone" style="position:relative;flex:1;background:#000;overflow:hidden;">
     <video id="scanVid" style="position:absolute;inset:0;width:100%;height:100%;object-fit:cover;" playsinline muted autoplay></video>
@@ -409,7 +412,10 @@
 <div id="camModal" style="display:none;visibility:hidden;position:fixed;inset:0;background:#000;z-index:150;flex-direction:column;">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;background:#111827;flex-shrink:0;">
     <span style="color:#e5e7eb;font-weight:bold;font-size:13px;text-transform:uppercase;letter-spacing:.05em;">Photo</span>
-    <button type="button" onclick="camFermer()" style="background:#ef4444;color:#fff;font-weight:bold;font-size:12px;padding:8px 14px;border-radius:4px;border:none;">&#10005; Fermer</button>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <button type="button" class="btnBip" onclick="basculerBip()" aria-label="Son et vibration" title="Son et vibration" style="background:#374151;color:#fff;border:none;border-radius:4px;padding:8px 10px;font-size:15px;line-height:1.2;">&#128276;</button>
+      <button type="button" onclick="camFermer()" style="background:#ef4444;color:#fff;font-weight:bold;font-size:12px;padding:8px 14px;border-radius:4px;border:none;">&#10005; Fermer</button>
+    </div>
   </div>
   <div style="flex:1;position:relative;overflow:hidden;background:#000;min-height:0;">
     <video id="camVideo" autoplay playsinline muted style="width:100%;height:100%;object-fit:contain;display:block;"></video>
@@ -798,7 +804,7 @@ function ajouterEquip(e) {
       data[idx].roll   = g('fRoll').value;
       data[idx].imp    = g('fImp').value;
       data[idx].gen    = g('fGen').value;
-      data[idx].rem    = g('fRem').value.trim();
+      data[idx].rem    = normaliserPuces(g('fRem').value, true).trim();
       data[idx].aFaire = false;
       data[idx].nonVu  = 0;
       if (photosArr.length) data[idx].photos = photosArr.slice();
@@ -825,7 +831,7 @@ function ajouterEquip(e) {
       roll:   g('fRoll').value,
       imp:    g('fImp').value,
       gen:    g('fGen').value,
-      rem:    g('fRem').value.trim(),
+      rem:    normaliserPuces(g('fRem').value, true).trim(),
       photos: photosArr.slice()
     });
   }
@@ -846,6 +852,7 @@ function ajouterEquip(e) {
   setTimeout(function(){ g('fSerial').focus(); }, 100);
   // Scroll vers le tableau pour voir l'entrée ajoutée
   g('tbody').scrollIntoView({behavior:'smooth', block:'nearest'});
+  retour('ok');
   // Scan enchaîné : la machine venait du scanner, on le rouvre pour la suivante
   if (enchaine && chaineSN && chaineSN === snSoumis) {
     chaineSN = null;
@@ -899,7 +906,7 @@ function editer(id) {
   if (r.aFaire && r.prev) {
     rp.style.display = 'block';
     rp.textContent = '\u21ba Pr\u00e9c\u00e9demment' + (ancienDate ? ' (' + ancienDate + ')' : '') + ' : Cellules ' + r.prev.cell + ' \u00b7 T\u00eate ' + r.prev.dot
-      + ' \u00b7 Roller ' + r.prev.roll + ' \u00b7 Test ' + r.prev.imp + ' \u00b7 G\u00e9n\u00e9ral ' + r.prev.gen + (r.prev.rem ? ' \u2014 ' + r.prev.rem : '');
+      + ' \u00b7 Platen Roller ' + r.prev.roll + ' \u00b7 Test ' + r.prev.imp + ' \u00b7 G\u00e9n\u00e9ral ' + r.prev.gen + (r.prev.rem ? ' \u2014 ' + r.prev.rem : '');
   } else { rp.style.display = 'none'; }
   g('fRem').value    = r.rem    || '';
   // Afficher les photos existantes si présentes
@@ -1065,6 +1072,7 @@ function lancerPhoto() {
   camOuvrir();
 }
 function camOuvrir() {
+  majBipUI();
   var m = g('camModal');
   m.style.display = 'flex'; m.style.visibility = 'visible';
   g('camMsg').style.display = 'block'; g('camMsg').textContent = 'D\u00e9marrage de la cam\u00e9ra\u2026';
@@ -1121,7 +1129,7 @@ function camFermer() {
 }
 function camDeclencher() {
   if (camBusy || !camTrack) return;
-  camBusy = true; g('camShutter').style.opacity = '0.5';
+  camBusy = true; g('camShutter').style.opacity = '0.5'; retour('photo');
   var v = g('camVideo');
   function imageVideo() {           // repli : image de la vid\u00e9o (suffisant, la photo finale est limit\u00e9e \u00e0 1400 px)
     var w = v.videoWidth, h = v.videoHeight;
@@ -1277,7 +1285,7 @@ function ouvrirScanner() {
   attenteChoix=false; dejaVu={sn:'',until:0}; dernierOK=null;
   resetScanUI();
   g('carteConnue').style.display='none'; g('btnUndoScan').style.display='none';
-  majChaineUI(); majCompteurScan();
+  majChaineUI(); majCompteurScan(); majBipUI();
   g('scanModal').style.cssText = 'display:flex;visibility:visible;flex-direction:column;position:fixed;inset:0;background:#000;z-index:100;';
   g('vidZone').style.display = 'block';
   g('ctrlPanel').style.cssText = 'background:#111827;padding:12px 16px;display:flex;flex-direction:column;gap:8px;flex-shrink:0;';
@@ -1391,7 +1399,7 @@ function traiter(code) {
         g('rawTxt').textContent = '\u2705 ' + sn + ' d\u00e9j\u00e0 valid\u00e9e \u2014 passez \u00e0 la suivante';
         return;
       }
-      snOk=sn; azLecture(2500);
+      snOk=sn; azLecture(2500); retour('lu');
       g('rSN').textContent='✅ '+sn; g('rSN').style.color='#4ade80';
       if (connue) { montrerCarte(connue); return; }
       passerPN();
@@ -1407,7 +1415,7 @@ function traiter(code) {
     g('rawTxt').textContent=brut; g('rawTxt').style.color='#4ade80';
     m=identModele(brut);
     if (m) {
-      pnOk=m;
+      pnOk=m; retour('lu');
       marqueOk=identMarque(brut);
       g('rPN').textContent='✅ '+m; g('rPN').style.color='#4ade80';
       g('btnVal').disabled=false; g('btnVal').style.opacity='1';
@@ -1416,7 +1424,7 @@ function traiter(code) {
       g('rawTxt').textContent='⚠️ P/N non reconnu : '+brut;
       g('rawTxt').style.color='#fbbf24';
       g('btnMan').style.display='block';
-      dernierPNBrut = brut; azLecture(5000);
+      dernierPNBrut = brut; azLecture(5000); retour('erreur');
     }
   }
 }
@@ -1661,6 +1669,52 @@ function majAzUI() {
   b.setAttribute('aria-pressed', azOn ? 'true' : 'false');
 }
 
+// == REMARQUES : tirets automatiques ==
+// Dès qu'il y a plusieurs phrases (une par ligne), chacune commence par « - » : saisi à l'écran
+// quand on appuie sur Entrée, et appliqué à l'enregistrement et au Word. Une remarque d'une seule phrase reste sans tiret.
+var RE_PUCE = /^\s*[-\u2013\u2022]\s/;
+function contenuLigne(l) { return l.replace(/^\s*[-\u2013\u2022]\s*/, '').trim(); }
+function normaliserPuces(txt, nettoyer) {
+  var lignes = String(txt || '').split('\n');
+  if (nettoyer) lignes = lignes.filter(function(l) { return contenuLigne(l) !== ''; });
+  var pleines = lignes.filter(function(l) { return l.trim() !== ''; });
+  if (!pleines.length) return lignes.join('\n');
+  if (pleines.length < 2) return lignes.join('\n');   // une seule ligne : on ne touche à rien
+  return lignes.map(function(l) {
+    if (l.trim() === '' || RE_PUCE.test(l)) return l;
+    return '- ' + l.replace(/^\s+/, '');
+  }).join('\n');
+}
+// Saisie : un retour à la ligne ajoute « - » devant la ligne suivante (et devant la première si elle n'en a pas encore).
+// Entrée sur une ligne vide « - » : on sort de la liste.
+function remSaisie(ta, e) {
+  var typ = e && e.inputType;
+  if (typ !== 'insertLineBreak' && typ !== 'insertParagraph') return;
+  var pos = ta.selectionStart, v = ta.value;
+  var avant = v.slice(0, pos), apres = v.slice(pos);
+  if (avant.slice(-1) !== '\n') return;
+  var lignes = avant.slice(0, -1).split('\n');
+  var derniere = lignes[lignes.length - 1];
+  var nouveau, caret;
+  if (contenuLigne(derniere) === '') {
+    lignes.pop();
+    nouveau = lignes.join('\n') + (lignes.length ? '\n' : '') + apres;
+    caret = nouveau.length - apres.length;
+  } else {
+    lignes = lignes.map(function(l) { return (l.trim() === '' || RE_PUCE.test(l)) ? l : '- ' + l.replace(/^\s+/, ''); });
+    var tete = lignes.join('\n') + '\n- ';
+    nouveau = tete + apres.replace(/^[ \t]+/, '');   // pas d'espace en trop devant le reste de la phrase
+    caret = tete.length;
+  }
+  ta.value = nouveau;
+  try { ta.setSelectionRange(caret, caret); } catch (err) {}
+}
+// En quittant le champ (ou après un collage) : tirets sur toutes les phrases, lignes vides retirées
+function remFin(ta) {
+  var n = normaliserPuces(ta.value, true).replace(/\s+$/, '');
+  if (n !== ta.value) ta.value = n;
+}
+
 // == SCAN ENCHAÎNÉ + « TOUT OK » ==
 // Machine déjà connue : le scanner affiche une carte [TOUT OK] / [Saisir]. « Enchaîné » : le scanner reste ouvert (ou se rouvre
 // après la fiche) pour passer à l'imprimante suivante sans retourner dans le formulaire.
@@ -1740,7 +1794,7 @@ function appliquerToutOK(r) {
 function carteToutOK() {
   var r = data.find(function(x) { return x.id === carteId; });
   if (!r || !r.aFaire) { reinitScan(); return; }
-  appliquerToutOK(r);
+  appliquerToutOK(r); retour('ok');
   save(); majTab();
   dejaVu = {sn: (r.serial || '').toUpperCase(), until: Date.now() + 6000};
   zoneCourante = r.zone || '';
@@ -1774,7 +1828,7 @@ function toutOK(id) {
   var r = data.find(function(x) { return x.id === id; });
   if (!r || !r.aFaire) return;
   if (editId === id) { showToast('\u26a0\ufe0f Cette fiche est en cours de modification \u2014 validez-la ou annulez-la.'); return; }
-  appliquerToutOK(r);
+  appliquerToutOK(r); retour('ok');
   save(); majTab();
   afficherAnnuler('\u2705 ' + (r.modele || '-') + ' \u00b7 ' + r.serial + ' \u2192 tout OK');
 }
@@ -1800,6 +1854,64 @@ function annulerDernierOK() {
   dejaVu = {sn: (r.serial || '').toUpperCase(), until: Date.now() + 3000};
   save(); majTab(); majCompteurScan();
   showToast('\u21a9 Validation annul\u00e9e : ' + r.serial);
+}
+
+// == RETOUR SONORE + VIBRATION ==
+// Un court bip et une vibration confirment les lectures et validations : on peut scanner en chaîne sans regarder l'écran.
+// (La vibration n'existe pas sur iPhone ; le bip fonctionne partout. Bouton 🔔 dans le scanner et la caméra.)
+var bipOn = true;
+try { bipOn = localStorage.getItem('mds_bip') !== '0'; } catch (e) {}
+var audioCtx = null;
+function initAudio() {
+  if (audioCtx) { if (audioCtx.state === 'suspended') { try { audioCtx.resume(); } catch (e) {} } return; }
+  try { var AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); } catch (e) { audioCtx = null; }
+}
+document.addEventListener('pointerdown', initAudio, true);   // le son n'est autorisé qu'après un premier appui
+function bipNote(freq, t, dur, vol) {
+  var o = audioCtx.createOscillator(), gn = audioCtx.createGain();
+  o.type = 'sine'; o.frequency.value = freq;
+  gn.gain.setValueAtTime(0.0001, t);
+  gn.gain.exponentialRampToValueAtTime(vol || 0.25, t + 0.008);
+  gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  o.connect(gn); gn.connect(audioCtx.destination);
+  o.start(t); o.stop(t + dur + 0.02);
+}
+function retour(type) {
+  if (!bipOn) return;
+  var vib = {lu: [50], ok: [40, 60, 40], erreur: [250], photo: [30]}[type];
+  try { if (navigator.vibrate && vib) navigator.vibrate(vib); } catch (e) {}
+  try {
+    initAudio();
+    if (!audioCtx || audioCtx.state !== 'running') return;
+    var t = audioCtx.currentTime;
+    if (type === 'lu') bipNote(1000, t, 0.08);
+    else if (type === 'ok') { bipNote(1000, t, 0.07); bipNote(1500, t + 0.09, 0.11); }
+    else if (type === 'erreur') bipNote(220, t, 0.28, 0.3);
+    else if (type === 'photo') bipNote(1800, t, 0.035, 0.2);
+  } catch (e) {}
+}
+function basculerBip() {
+  bipOn = !bipOn;
+  try { localStorage.setItem('mds_bip', bipOn ? '1' : '0'); } catch (e) {}
+  majBipUI();
+  if (bipOn) retour('ok');
+}
+function majBipUI() {
+  var l = document.querySelectorAll('.btnBip');
+  for (var i = 0; i < l.length; i++) {
+    l[i].textContent = bipOn ? '\ud83d\udd14' : '\ud83d\udd15';
+    l[i].style.background = bipOn ? '#f5a11c' : '#374151';
+    l[i].style.color = bipOn ? '#000' : '#9ca3af';
+    l[i].setAttribute('aria-pressed', bipOn ? 'true' : 'false');
+  }
+}
+// Champ S/N : toujours en majuscules, quel que soit le clavier (le curseur reste en place)
+function majuscules(el) {
+  var v = el.value, u = v.toUpperCase();
+  if (v === u) return;
+  var d = el.selectionStart, f = el.selectionEnd;
+  el.value = u;
+  try { el.setSelectionRange(d, f); } catch (e) {}
 }
 
 // Scan depuis une photo : permet de lire une étiquette inaccessible en direct
@@ -2541,7 +2653,7 @@ function exportWord() {
       var etat = function(v){ return nv ? '-' : (v||'-'); };
       var remCell;
       if (nv) remCell = '<b style="color:#b45309;">Non vu / non trouv\u00e9</b>';
-      else if (r.rem) remCell = escHtml(r.rem).replace(/(^|\s)-\s*/g, '$1<br>- ').replace(/^<br>/, '');
+      else if (r.rem) remCell = escHtml(normaliserPuces(r.rem)).replace(/(^|\s)-\s*/g, '$1<br>- ').replace(/^<br>/, '');
       else if (pbEtat(r)) remCell = '';
       else remCell = '<span style="color:#64748b;">Rien \u00e0 signaler</span>';
       lignes+='<tr>'
@@ -2576,7 +2688,7 @@ function exportWord() {
   var det = [];
   var nTete = compte('dot'), nRoll = compte('roll'), nCell = compte('cell'), nImp = compte('imp');
   if (nTete) det.push('t\u00eates : ' + nTete);
-  if (nRoll) det.push('rollers : ' + nRoll);
+  if (nRoll) det.push('platen rollers : ' + nRoll);
   if (nCell) det.push('cellules : ' + nCell);
   if (nImp)  det.push('tests d\'impression : ' + nImp);
   // Évolution par rapport au rapport précédent (machines retrouvées par S/N)
@@ -2589,7 +2701,7 @@ function exportWord() {
     var snNvTxt = snNv.slice(0, 8).join(', ') + (snNv.length > 8 ? ' (+' + (snNv.length - 8) + ')' : '');
     function nbPb(list, champ, avant) { return list.filter(function(r){ var v = avant ? r.prev[champ] : r[champ]; return v && v !== 'OK' && v !== '-'; }).length; }
     var evo = [];
-    [['dot','t\u00eates'],['roll','rollers'],['cell','cellules'],['imp','tests d\'impression']].forEach(function(c){
+    [['dot','t\u00eates'],['roll','platen rollers'],['cell','cellules'],['imp','tests d\'impression']].forEach(function(c){
       var a = nbPb(comp, c[0], true), b = nbPb(comp, c[0], false);
       if (a || b) evo.push(c[1] + ' : ' + a + ' \u2192 ' + b);
     });
@@ -2618,7 +2730,7 @@ function exportWord() {
   // Nombre de lignes estimé de la remarque (une ligne par « - » et par ~85 caractères)
   function nbLignesRem(r) {
     if (!r.rem) return 1;
-    return r.rem.split(/(?:^|\s)-\s*/).filter(Boolean).reduce(function(n, seg){ return n + Math.max(1, Math.ceil(seg.length / 85)); }, 0) || 1;
+    return normaliserPuces(r.rem).split(/(?:^|\s)-\s*/).filter(Boolean).reduce(function(n, seg){ return n + Math.max(1, Math.ceil(seg.length / 85)); }, 0) || 1;
   }
   function estCompacte(r) { return r.photos.length === 1 && nbLignesRem(r) <= 4; }
 
@@ -2628,7 +2740,7 @@ function exportWord() {
 
     function buildFiche(r, compact) {
       var clr = r.gen==='Voir Rem' ? 'color:#dc2626;font-weight:bold' : '';
-      var remHtml = r.rem ? escHtml(r.rem).replace(/(^|\s)-\s*/g, '$1<br>- ').replace(/^<br>/, '') : 'Rien à signaler';
+      var remHtml = r.rem ? escHtml(normaliserPuces(r.rem)).replace(/(^|\s)-\s*/g, '$1<br>- ').replace(/^<br>/, '') : 'Rien à signaler';
       // Version compacte (4 par page) : marges et polices un peu réduites
       var hdrPad = compact ? '3pt 6pt' : '5pt 8pt', hdrFont = compact ? '9.5pt' : '10pt';
       var snPad  = compact ? '2pt 6pt' : '4pt 8pt';
@@ -2652,7 +2764,7 @@ function exportWord() {
       var th = 'width:20%;font-size:7.5pt;padding:'+cPad+';border:1px solid #94a3b8;background:#0d1f8c;color:#fff;';
       var td = 'width:20%;font-size:8pt;padding:'+cPad+';border:1px solid #94a3b8;';
       f += '<tr>'
-         + '<th style="'+th+'">Cell.</th><th style="'+th+'">Tête</th><th style="'+th+'">Roller</th><th style="'+th+'">Imp.</th><th style="'+th+'">Général</th>'
+         + '<th style="'+th+'">Cell.</th><th style="'+th+'">Tête</th><th style="'+th+'">Platen Roller</th><th style="'+th+'">Imp.</th><th style="'+th+'">Général</th>'
          + '</tr><tr>'
          + '<td style="'+td+'">'+escHtml(r.cell||'-')+'</td>'
          + '<td style="'+td+'">'+escHtml(r.dot||'-')+'</td>'
@@ -2739,11 +2851,12 @@ function exportWord() {
     }
   }
 
-  var html='<html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">'
-    +'<head><meta charset="utf-8"><title>Rapport MDS</title><style>'
+  var html='<html lang="fr" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">'
+    +'<head><meta charset="utf-8"><meta http-equiv="Content-Language" content="fr"><title>Rapport MDS</title><style>'
     +'@page Section1{size:29.7cm 21cm;mso-page-orientation:landscape;margin:1.2cm;mso-header-margin:.5cm;mso-footer-margin:.5cm;mso-paper-source:0;}div.Section1{page:Section1;}'
     +'p.footerPage{text-align:center;font-size:8pt;color:#64748b;font-family:Arial,sans-serif;margin:0;}'
-    +'body{font-family:Arial,sans-serif;font-size:9pt;color:#222}table{border-collapse:collapse;width:100%}'
+    +'body{font-family:Arial,sans-serif;font-size:9pt;color:#222;mso-ansi-language:FR;mso-fareast-language:FR}table{border-collapse:collapse;width:100%}'
+    +'td,p,div,span{mso-ansi-language:FR}'
     +'th{background:#0d1f8c;color:#fff;padding:5px 4px;border:1px solid #94a3b8;font-size:8.5pt;text-align:center}'
     +'td{padding:5px 4px;border:1px solid #94a3b8;font-size:8.5pt;vertical-align:middle;text-align:center}'
     +'.m td{border:1px solid #c7cef5;background:#eef0fb;padding:7px;font-size:9pt}'
@@ -2789,8 +2902,8 @@ function exportWord() {
     +'</tr></thead><tbody>'+lignes+'</tbody></table>'
     +'<div style="margin-top:14px;font-size:9pt;line-height:1.5;">'
     +'<p style="margin:0 0 4px;text-decoration:underline;font-weight:bold;">Remarque :</p>'
-    +'<p style="margin:0 0 6px;">Faire un nettoyage régulier des têtes et rollers, vous permettra de gagner en qualité d\'impression et en longévité des têtes d\'impression.</p>'
-    +'<p style="margin:0;">&#9888;&#65039; Ne pas utiliser de cutter pour enlever les étiquettes collées sur le roller afin de ne pas l\'abimer.</p>'
+    +'<p style="margin:0 0 6px;">Faire un nettoyage régulier des têtes et platen rollers, vous permettra de gagner en qualité d\'impression et en longévité des têtes d\'impression.</p>'
+    +'<p style="margin:0;">&#9888;&#65039; Ne pas utiliser de cutter pour enlever les étiquettes collées sur le platen roller afin de ne pas l\'abimer.</p>'
     +'</div>'
     +photos
     +'</div></body></html>';
