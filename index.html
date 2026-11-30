@@ -1889,8 +1889,9 @@ function bipNote(freq, t, dur, rel) {
   o.connect(gn); gn.connect(audioCtx.destination);
   o.start(t); o.stop(t + dur + 0.02);
 }
-// Vibrations assez longues pour être senties dans la main (en dessous de ~80 ms, beaucoup de téléphones ne bougent presque pas)
-var VIBRATIONS = {lu: [150], ok: [120, 70, 120], erreur: [400], photo: [70]};
+// Vibrations longues pour être sûr de les sentir dans la main. Le web ne permet pas de régler la force du moteur,
+// seulement la durée et la répétition : lecture = 1 vibration longue, validation = 2 longues, erreur = 3 saccades.
+var VIBRATIONS = {lu: [400], ok: [300, 120, 300], erreur: [150, 100, 150, 100, 150], photo: [150]};
 function vibrer(motif) {
   try { return navigator.vibrate ? navigator.vibrate(motif) : null; } catch (e) { return false; }   // null = non pris en charge
 }
@@ -1932,9 +1933,9 @@ function basculerBip() {
   majBipUI();
   var niv = NIVEAUX_BIP[volBip];
   if (!bipOn) { showToast(niv.icone + ' Bip et vibration coupés'); return; }
-  // Test : bip au nouveau volume + vibration de 0,3 s, et on dit si le navigateur a accepté la vibration
+  // Test : bip au nouveau volume + vibration de 0,5 s, et on dit si le navigateur a accepté la vibration
   retour('ok', true);
-  var v = vibrer([300]);
+  var v = vibrer([500]);
   showToast(niv.icone + ' Bip ' + niv.nom + (v === null ? ' — pas de vibration sur ce navigateur'
           : v ? ' — vibration envoyée' : ' — vibration refusée par le navigateur'));
 }
