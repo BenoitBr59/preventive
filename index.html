@@ -307,7 +307,7 @@
       <div id="scanCompteur" style="color:#d1d5db;font-size:11px;margin-top:2px;"></div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;flex-shrink:0;">
-      <button type="button" class="btnBip" onclick="basculerBip()" aria-label="Son et vibration" title="Son et vibration" style="background:#374151;color:#fff;border:none;border-radius:4px;padding:6px 10px;font-size:15px;line-height:1.2;">&#128276;</button>
+      <button type="button" class="btnBip" onclick="basculerBip()" aria-label="Volume du bip" title="Volume du bip et vibration (touchez pour changer)" style="background:#374151;color:#fff;border:none;border-radius:4px;padding:6px 10px;font-size:15px;line-height:1.2;">&#128276;</button>
       <button type="button" onclick="fermerScanner()" style="background:#dc2626;color:#fff;font-weight:bold;font-size:12px;padding:6px 12px;border-radius:4px;border:none;">&#10005; Fermer</button>
     </div>
   </div>
@@ -413,7 +413,7 @@
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;background:#111827;flex-shrink:0;">
     <span style="color:#e5e7eb;font-weight:bold;font-size:13px;text-transform:uppercase;letter-spacing:.05em;">Photo</span>
     <div style="display:flex;align-items:center;gap:8px;">
-      <button type="button" class="btnBip" onclick="basculerBip()" aria-label="Son et vibration" title="Son et vibration" style="background:#374151;color:#fff;border:none;border-radius:4px;padding:8px 10px;font-size:15px;line-height:1.2;">&#128276;</button>
+      <button type="button" class="btnBip" onclick="basculerBip()" aria-label="Volume du bip" title="Volume du bip et vibration (touchez pour changer)" style="background:#374151;color:#fff;border:none;border-radius:4px;padding:8px 10px;font-size:15px;line-height:1.2;">&#128276;</button>
       <button type="button" onclick="camFermer()" style="background:#ef4444;color:#fff;font-weight:bold;font-size:12px;padding:8px 14px;border-radius:4px;border:none;">&#10005; Fermer</button>
     </div>
   </div>
@@ -1858,20 +1858,33 @@ function annulerDernierOK() {
 
 // == RETOUR SONORE + VIBRATION ==
 // Un court bip et une vibration confirment les lectures et validations : on peut scanner en chaîne sans regarder l'écran.
-// (La vibration n'existe pas sur iPhone ; le bip fonctionne partout. Bouton 🔔 dans le scanner et la caméra.)
-var bipOn = true;
-try { bipOn = localStorage.getItem('mds_bip') !== '0'; } catch (e) {}
+// (La vibration n'existe pas sur iPhone ; le bip fonctionne partout. Bouton haut-parleur dans le scanner et la caméra.)
+// Le volume du bip se règle dans l'application (fort / moyen / faible / coupé), sans toucher aux réglages son du téléphone.
+// Il reste relatif au volume « média » du téléphone, qui est son plafond.
+var NIVEAUX_BIP = [
+  {nom: 'coupé',  gain: 0,    icone: '🔇'},
+  {nom: 'faible', gain: 0.25, icone: '🔈'},
+  {nom: 'moyen',  gain: 0.6,  icone: '🔉'},
+  {nom: 'fort',   gain: 1,    icone: '🔊'}
+];
+var volBip = 3;   // 3 = fort par défaut
+try {
+  var volMem = localStorage.getItem('mds_vol');
+  if (volMem !== null && /^[0-3]$/.test(volMem)) volBip = parseInt(volMem, 10);
+  else if (localStorage.getItem('mds_bip') === '0') volBip = 0;   // ancienne préférence « son coupé »
+} catch (e) {}
+var bipOn = volBip > 0;
 var audioCtx = null;
 function initAudio() {
   if (audioCtx) { if (audioCtx.state === 'suspended') { try { audioCtx.resume(); } catch (e) {} } return; }
   try { var AC = window.AudioContext || window.webkitAudioContext; if (AC) audioCtx = new AC(); } catch (e) { audioCtx = null; }
 }
 document.addEventListener('pointerdown', initAudio, true);   // le son n'est autorisé qu'après un premier appui
-function bipNote(freq, t, dur, vol) {
+function bipNote(freq, t, dur, rel) {
   var o = audioCtx.createOscillator(), gn = audioCtx.createGain();
   o.type = 'sine'; o.frequency.value = freq;
   gn.gain.setValueAtTime(0.0001, t);
-  gn.gain.exponentialRampToValueAtTime(vol || 0.25, t + 0.008);
+  gn.gain.exponentialRampToValueAtTime(Math.max(0.001, NIVEAUX_BIP[volBip].gain * (rel || 1)), t + 0.008);
   gn.gain.exponentialRampToValueAtTime(0.0001, t + dur);
   o.connect(gn); gn.connect(audioCtx.destination);
   o.start(t); o.stop(t + dur + 0.02);
@@ -1890,29 +1903,33 @@ function retour(type, sansVib) {
     var t = audioCtx.currentTime;
     if (type === 'lu') bipNote(1000, t, 0.08);
     else if (type === 'ok') { bipNote(1000, t, 0.07); bipNote(1500, t + 0.09, 0.11); }
-    else if (type === 'erreur') bipNote(220, t, 0.28, 0.3);
-    else if (type === 'photo') bipNote(1800, t, 0.035, 0.2);
+    else if (type === 'erreur') { bipNote(440, t, 0.14); bipNote(300, t + 0.16, 0.2); }   // deux notes descendantes, audibles sur un petit haut-parleur
+    else if (type === 'photo') bipNote(1800, t, 0.035, 0.8);
   } catch (e) {}
 }
+// Un appui sur le bouton haut-parleur change le volume : fort → moyen → faible → coupé → fort…
 function basculerBip() {
-  bipOn = !bipOn;
-  try { localStorage.setItem('mds_bip', bipOn ? '1' : '0'); } catch (e) {}
+  volBip = (volBip + 3) % 4;
+  bipOn = volBip > 0;
+  try { localStorage.setItem('mds_vol', String(volBip)); } catch (e) {}
   majBipUI();
-  if (!bipOn) return;
-  // Test : un appui sur la cloche fait vibrer 0,3 s et dit si le navigateur a accepté la vibration
+  var niv = NIVEAUX_BIP[volBip];
+  if (!bipOn) { showToast(niv.icone + ' Bip et vibration coupés'); return; }
+  // Test : bip au nouveau volume + vibration de 0,3 s, et on dit si le navigateur a accepté la vibration
   retour('ok', true);
   var v = vibrer([300]);
-  showToast(v === null ? '🔔 Son activé — vibration non prise en charge par ce navigateur'
-          : v ? '🔔 Son et vibration activés — si rien ne vibre, voir réglages du téléphone'
-          : '🔔 Son activé — vibration refusée par le navigateur');
+  showToast(niv.icone + ' Bip ' + niv.nom + (v === null ? ' — pas de vibration sur ce navigateur'
+          : v ? ' — vibration envoyée' : ' — vibration refusée par le navigateur'));
 }
 function majBipUI() {
+  var niv = NIVEAUX_BIP[volBip];
   var l = document.querySelectorAll('.btnBip');
   for (var i = 0; i < l.length; i++) {
-    l[i].textContent = bipOn ? '\ud83d\udd14' : '\ud83d\udd15';
+    l[i].textContent = niv.icone;
     l[i].style.background = bipOn ? '#f5a11c' : '#374151';
     l[i].style.color = bipOn ? '#000' : '#9ca3af';
     l[i].setAttribute('aria-pressed', bipOn ? 'true' : 'false');
+    l[i].setAttribute('aria-label', 'Volume du bip : ' + niv.nom);
   }
 }
 // Champ S/N : toujours en majuscules, quel que soit le clavier (le curseur reste en place)
