@@ -131,19 +131,19 @@
   <div class="md:col-span-2 grid grid-cols-2 gap-4 bg-white p-3 rounded border border-gray-200">
     <div>
       <label class="block text-xs font-medium text-gray-700 mb-1">Cellules</label>
-      <select id="fCell" onchange="majGenAuto()" class="w-full bg-gray-50 border border-gray-300 rounded px-2 py-1 text-sm"><option>OK</option><option>NOK</option><option>-</option></select>
+      <select id="fCell" onchange="majGenAuto();majPucesDefauts()" class="w-full bg-gray-50 border border-gray-300 rounded px-2 py-1 text-sm"><option>OK</option><option>NOK</option><option>-</option></select>
     </div>
     <div>
       <label class="block text-xs font-medium text-gray-700 mb-1">État Dot (Tête)</label>
-      <select id="fDot" onchange="majGenAuto()" class="w-full bg-gray-50 border border-gray-300 rounded px-2 py-1 text-sm"><option>OK</option><option>Dots HS</option><option>Dots usées</option><option>Surchauffe</option></select>
+      <select id="fDot" onchange="majGenAuto();majPucesDefauts()" class="w-full bg-gray-50 border border-gray-300 rounded px-2 py-1 text-sm"><option>OK</option><option>Dots HS</option><option>Dots usées</option><option>Surchauffe</option></select>
     </div>
     <div>
       <label class="block text-xs font-medium text-gray-700 mb-1">Platen Roller</label>
-      <select id="fRoll" onchange="majGenAuto()" class="w-full bg-gray-50 border border-gray-300 rounded px-2 py-1 text-sm"><option>OK</option><option>Manque matière</option><option>Cutter</option></select>
+      <select id="fRoll" onchange="majGenAuto();majPucesDefauts()" class="w-full bg-gray-50 border border-gray-300 rounded px-2 py-1 text-sm"><option>OK</option><option>Usé</option><option>Manque matière</option><option>Cutter</option></select>
     </div>
     <div>
       <label class="block text-xs font-medium text-gray-700 mb-1">Test d'impression</label>
-      <select id="fImp" onchange="majGenAuto()" class="w-full bg-gray-50 border border-gray-300 rounded px-2 py-1 text-sm"><option>OK</option><option>NOK</option></select>
+      <select id="fImp" onchange="majGenAuto();majPucesDefauts()" class="w-full bg-gray-50 border border-gray-300 rounded px-2 py-1 text-sm"><option>OK</option><option>NOK</option></select>
     </div>
   </div>
   <div class="md:col-span-2 grid grid-cols-1 gap-4">
@@ -187,7 +187,7 @@
     </div>
     <div class="col-span-1">
       <label class="block text-xs font-medium text-gray-700 mb-1">Remarques / Actions</label>
-      <textarea id="fRem" rows="2" lang="fr" spellcheck="true" autocorrect="on" autocapitalize="sentences" oninput="remSaisie(this, event)" onblur="remFin(this)" class="w-full bg-white border border-gray-300 rounded px-3 py-1 text-sm" style="min-height:34px;resize:vertical;" placeholder="Nettoyage, remplacement pièce..."></textarea>
+      <textarea id="fRem" rows="2" lang="fr" spellcheck="true" autocorrect="on" autocapitalize="sentences" oninput="remSaisie(this, event)" onfocus="remFocus(this)" onblur="remFin(this)" class="w-full bg-white border border-gray-300 rounded px-3 py-1 text-sm" style="min-height:34px;resize:vertical;" placeholder="Nettoyage, remplacement pièce..."></textarea>
     </div>
   </div>
   <!-- PHOTO -->
@@ -199,6 +199,27 @@
     </button>
     <div id="photoBox" style="display:none;" class="flex flex-wrap items-center gap-2 border-l pl-4 border-blue-200">
       <div id="photoGallery" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+    </div>
+  </div>
+  <!-- ÉTIQUETTE DE CONFIGURATION (interne : jamais dans le Word du client) -->
+  <div class="md:col-span-4 p-4 rounded border flex flex-col sm:flex-row items-center justify-between gap-4" style="border-style:dashed;border-color:#9ca3af;background:#f3f4f6;">
+    <span class="text-sm font-bold" style="color:#374151;">&#128196; Étiquette de config <span style="font-weight:normal;font-size:11px;color:#6b7280;">(interne, pas dans le Word)</span></span>
+    <button type="button" onclick="lancerPhoto('cfg')" class="font-bold text-xs px-5 py-3 rounded-lg shadow flex items-center gap-2" style="background:#374151;color:#fff;">
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
+      Photographier l'étiquette
+    </button>
+    <div id="cfgBox" style="display:none;" class="flex flex-wrap items-center gap-2 border-l pl-4">
+      <div id="cfgGallery" style="display:flex;flex-wrap:wrap;gap:6px;"></div>
+    </div>
+  </div>
+  <!-- Visionneuse de l'étiquette de configuration : toucher l'image pour zoomer -->
+  <div id="cfgViewer" style="display:none;position:fixed;top:0;right:0;bottom:0;left:0;z-index:170;background:#000;flex-direction:column;">
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;color:#fff;font-size:13px;">
+      <span>Touchez l'image pour zoomer / dézoomer</span>
+      <button type="button" onclick="fermerCfg()" style="background:#dc2626;color:#fff;border:none;border-radius:6px;padding:8px 14px;font-weight:bold;">&#10005; Fermer</button>
+    </div>
+    <div id="cfgViewerBox" style="flex:1;overflow:auto;-webkit-overflow-scrolling:touch;text-align:center;">
+      <img id="cfgViewerImg" alt="Étiquette de configuration" onclick="zoomCfg()" style="max-width:100%;max-height:100%;cursor:zoom-in;">
     </div>
   </div>
   <div class="md:col-span-4 flex justify-end gap-3 mt-2">
@@ -404,6 +425,7 @@
       <span id="rawTxt" style="font-size:11px;color:#6b7280;font-family:monospace;word-break:break-all;">Aucune lecture...</span>
     </div>
     <button type="button" id="btnMan" onclick="ouvrirManuel()" style="display:none;width:100%;background:#4b5563;color:#fff;font-weight:bold;padding:8px;border-radius:4px;border:none;font-size:14px;">&#9000;&#65039; Saisir manuellement</button>
+    <button type="button" id="btnRefaire" onclick="reinitScan()" style="display:none;width:100%;background:#374151;color:#fff;font-weight:bold;padding:8px;border-radius:4px;border:none;font-size:14px;">&#8630; Refaire le S/N (mauvais code lu)</button>
     <button type="button" id="btnVal" onclick="validerScan()" disabled style="width:100%;background:#16a34a;color:#fff;font-weight:bold;padding:10px;border-radius:4px;border:none;font-size:14px;opacity:0.4;">&#10003; Valider et remplir le formulaire</button>
   </div>
 </div>
@@ -508,6 +530,11 @@ function showToast(msg) {
 var data = [];
 var photosArr = [];
 var PHOTO_MAX_PX = 1400, PHOTO_QUALITE = 0.85; // dimension max (px) et qualité JPEG des photos enregistrées
+// Étiquette de configuration de l'imprimante (photo INTERNE : jamais dans le Word du client, seulement dans le fichier « Configs »).
+// Plus grande que les autres photos pour que le petit texte de l'étiquette reste lisible.
+var CFG_MAX_PX = 1800, CFG_MAX = 3;
+var cfgArr = [];            // photos de configuration de la machine en cours de saisie
+var photoCible = 'photo';   // 'photo' (Word) ou 'cfg' (interne) : où va la prochaine photo prise
 var cropInst = null;
 
 var MODELES = [
@@ -533,7 +560,7 @@ var MODELES = [
 var ETATS_OK = {
   cell: ['OK','NOK','-'],
   dot:  ['OK','Dots HS','Dots usées','Surchauffe'],
-  roll: ['OK','Manque matière','Cutter'],
+  roll: ['OK','Usé','Manque matière','Cutter'],
   imp:  ['OK','NOK'],
   gen:  ['OK','Voir Rem']
 };
@@ -555,6 +582,7 @@ function normaliserEquip(e, idForce) {
     ip:     txt(e.ip, 45),
     rem:    txt(e.rem, 2000, true),
     photos: Array.isArray(e.photos) ? e.photos.filter(photoOk).slice(0, 12) : [],
+    cfg:    Array.isArray(e.cfg) ? e.cfg.filter(photoOk).slice(0, CFG_MAX) : [],
     aFaire: e.aFaire === true,
     nonVu:  (typeof e.nonVu === 'number' && isFinite(e.nonVu)) ? Math.max(0, Math.min(99, Math.floor(e.nonVu))) : 0,
     prev:   null
@@ -593,6 +621,9 @@ var photosChargees = true;  // false tant que les photos n'ont pas été relues 
 var sigPhotos = {};         // signature des photos déjà confirmées dans IndexedDB, par id de machine
 var editReprise = null;     // machine en cours d'édition à rouvrir une fois les photos relues
 function sigPh(r) { var n = 0, l = (r.photos || []); for (var i = 0; i < l.length; i++) n += l[i].length; return l.length + ':' + n; }
+// Photos de configuration : même principe, rangées dans le même magasin IndexedDB sous la clé NÉGATIVE de l'id (-id)
+var sigCfg = {};            // signature des photos de configuration confirmées dans IndexedDB, par id de machine
+function sigCf(r) { var n = 0, l = (r.cfg || []); for (var i = 0; i < l.length; i++) n += l[i].length; return l.length + ':' + n; }
 function photoDBOuvrir(fin) {
   var fait = false;
   function ok(db) { if (fait) return; fait = true; photoDB = db; fin(); }
@@ -615,6 +646,16 @@ function photoDBCharger(fin) {
     rq.onsuccess = function() {
       var cur = rq.result;
       if (!cur) return;
+      if (typeof cur.key === 'number' && cur.key < 0) {
+        // Photos de configuration (clé négative)
+        var rc = data.find(function(x){ return x.id === -cur.key; });
+        if (rc && (!rc.cfg || !rc.cfg.length) && Array.isArray(cur.value)) {
+          rc.cfg = cur.value.filter(photoOk).slice(0, CFG_MAX);
+          sigCfg[rc.id] = sigCf(rc);
+        }
+        cur.continue();
+        return;
+      }
       var r = data.find(function(x){ return x.id === cur.key; });
       // Les photos encore présentes dans le localStorage (anciennes données) restent prioritaires
       if (r && (!r.photos || !r.photos.length) && Array.isArray(cur.value)) {
@@ -639,28 +680,40 @@ function photoDBSauver() {
   data.forEach(function(r){ presents[r.id] = true; });
   var aEcrire = data.filter(function(r){ return r.photos && r.photos.length && sigPhotos[r.id] !== sigPh(r); });
   var aSupprimer = Object.keys(sigPhotos).filter(function(k){ return !presents[k]; });
-  if (!aEcrire.length && !aSupprimer.length) return;
+  // Photos de configuration : à écrire (nouvelles/modifiées) ; à supprimer (machine supprimée ou photos toutes retirées)
+  var aEcrireC = data.filter(function(r){ return r.cfg && r.cfg.length && sigCfg[r.id] !== sigCf(r); });
+  var aSupprimerC = Object.keys(sigCfg).filter(function(k){
+    if (!presents[k]) return true;
+    var r = data.find(function(x){ return String(x.id) === k; });
+    return !r || !r.cfg || !r.cfg.length;
+  });
+  if (!aEcrire.length && !aSupprimer.length && !aEcrireC.length && !aSupprimerC.length) return;
   try {
     var tx = photoDB.transaction('p', 'readwrite'), st = tx.objectStore('p');
     var sigs = aEcrire.map(function(r){ return sigPh(r); });
+    var sigsC = aEcrireC.map(function(r){ return sigCf(r); });
     aEcrire.forEach(function(r){ st.put(r.photos.slice(), r.id); });
     aSupprimer.forEach(function(k){ st.delete(Number(k)); });
+    aEcrireC.forEach(function(r){ st.put(r.cfg.slice(), -r.id); });
+    aSupprimerC.forEach(function(k){ st.delete(-Number(k)); });
     tx.oncomplete = function() {
       aEcrire.forEach(function(r, i){ sigPhotos[r.id] = sigs[i]; });
       aSupprimer.forEach(function(k){ delete sigPhotos[k]; });
+      aEcrireC.forEach(function(r, i){ sigCfg[r.id] = sigsC[i]; });
+      aSupprimerC.forEach(function(k){ delete sigCfg[k]; });
       save(); // photos confirmées : on les retire du localStorage
     };
     tx.onerror = photoDBEchec; tx.onabort = photoDBEchec;
   } catch(e) { photoDBEchec(); }
 }
 function photoDBVider() {
-  sigPhotos = {};
+  sigPhotos = {}; sigCfg = {};
   if (!photoDB) return;
   try { photoDB.transaction('p', 'readwrite').objectStore('p').clear(); } catch(e) {}
 }
 // Ouvre IndexedDB, relit les photos puis rouvre la machine en cours d'édition
 function demarrerPhotos() {
-  photosChargees = false; sigPhotos = {};
+  photosChargees = false; sigPhotos = {}; sigCfg = {};
   function suite() {
     photoDBCharger(function() {
       photosChargees = true;
@@ -689,8 +742,10 @@ function ecrireSession(lot) {
 function save() {
   // Les photos déjà confirmées dans IndexedDB ne sont pas recopiées dans le localStorage
   var lot = data.map(function(r) {
-    if (photoDB && r.photos && r.photos.length && sigPhotos[r.id] === sigPh(r)) { var c = Object.assign({}, r); c.photos = []; return c; }
-    return r;
+    var c = r;
+    if (photoDB && r.photos && r.photos.length && sigPhotos[r.id] === sigPh(r)) { c = Object.assign({}, c); c.photos = []; }
+    if (photoDB && r.cfg && r.cfg.length && sigCfg[r.id] === sigCf(r)) { c = Object.assign({}, c); c.cfg = []; }
+    return c;
   });
   try {
     ecrireSession(lot);
@@ -698,7 +753,7 @@ function save() {
     var repli = false;
     if (photoDB && photosChargees) {
       // Quota plein : on réessaie sans aucune photo (elles restent en mémoire et partent dans IndexedDB)
-      try { ecrireSession(data.map(function(r){ var c = Object.assign({}, r); c.photos = []; return c; })); repli = true; } catch(e2) {}
+      try { ecrireSession(data.map(function(r){ var c = Object.assign({}, r); c.photos = []; c.cfg = []; return c; })); repli = true; } catch(e2) {}
     }
     if (!repli) showToast('⚠️ Espace de stockage plein — exportez le rapport bientôt.');
   }
@@ -804,10 +859,12 @@ function ajouterEquip(e) {
       data[idx].roll   = g('fRoll').value;
       data[idx].imp    = g('fImp').value;
       data[idx].gen    = g('fGen').value;
-      data[idx].rem    = normaliserPuces(g('fRem').value, true).trim();
+      data[idx].rem    = normaliserPuces(g('fRem').value, true, nbDefautsForm() >= 2).trim();
       data[idx].aFaire = false;
       data[idx].nonVu  = 0;
       if (photosArr.length) data[idx].photos = photosArr.slice();
+      // Config : on autorise le retrait de toutes les photos, mais seulement une fois les photos relues (sinon on risquerait de les effacer)
+      if (cfgArr.length || photosChargees) data[idx].cfg = cfgArr.slice();
     }
     annulerEdit();
   } else {
@@ -831,8 +888,9 @@ function ajouterEquip(e) {
       roll:   g('fRoll').value,
       imp:    g('fImp').value,
       gen:    g('fGen').value,
-      rem:    normaliserPuces(g('fRem').value, true).trim(),
-      photos: photosArr.slice()
+      rem:    normaliserPuces(g('fRem').value, true, nbDefautsForm() >= 2).trim(),
+      photos: photosArr.slice(),
+      cfg:    cfgArr.slice()
     });
   }
   save();
@@ -912,6 +970,8 @@ function editer(id) {
   // Afficher les photos existantes si présentes
   photosArr = (r.photos && r.photos.length) ? r.photos.slice() : [];
   rafraichirGaleriePhotos();
+  cfgArr = (r.cfg && r.cfg.length) ? r.cfg.slice() : [];
+  rafraichirGalerieCfg();
   // Changer l'UI du formulaire en mode édition
   g('submitBtn').textContent  = '💾 Mettre à jour';
   g('submitBtn').style.background = '#d97706';
@@ -1018,6 +1078,9 @@ function majTab() {
       var photoBadge = (r.photos && r.photos.length)
         ? '<span style="display:inline-block;margin-left:6px;background:#dbeafe;color:#1d4ed8;font-size:10px;font-weight:bold;padding:1px 6px;border-radius:999px;white-space:nowrap;">&#128247; '+r.photos.length+'</span>'
         : '';
+      var cfgBadge = (r.cfg && r.cfg.length)
+        ? '<span title="Étiquette de config (interne)" style="display:inline-block;margin-left:6px;background:#e5e7eb;color:#374151;font-size:10px;font-weight:bold;padding:1px 6px;border-radius:999px;white-space:nowrap;">&#128196; '+r.cfg.length+'</span>'
+        : '';
       var optionBadge = r.option
         ? '<span style="display:inline-block;margin-left:6px;background:#fef3c7;color:#92400e;font-size:10px;font-weight:bold;padding:1px 6px;border-radius:999px;white-space:nowrap;">'+escHtml(r.option)+'</span>'
         : '';
@@ -1034,7 +1097,7 @@ function majTab() {
         + rappelLine
         + (r.aFaire ? '<div style="margin-top:5px;"><button type="button" onclick="toutOK('+r.id+')" title="Tout OK : tous les états OK, rien à signaler" style="background:#16a34a;color:#fff;font-size:12px;font-weight:bold;border:none;border-radius:999px;padding:5px 14px;cursor:pointer;white-space:nowrap;">&#10003; Tout OK</button></div>' : '')
         + '</td>'
-        + '<td class="px-3 py-2 text-center font-mono font-bold text-gray-700 tracking-wider">'+escHtml(r.serial)+photoBadge+'</td>'
+        + '<td class="px-3 py-2 text-center font-mono font-bold text-gray-700 tracking-wider">'+escHtml(r.serial)+photoBadge+cfgBadge+'</td>'
         + '<td class="px-3 py-2 text-center" style="white-space:nowrap;">'
         + '<button type="button" onclick="dupliquer('+r.id+')" title="Dupliquer (zone + P/N)" style="color:#16a34a;font-size:18px;background:none;border:none;cursor:pointer;margin-right:8px;">&#10064;</button>'
         + '<button type="button" onclick="editer('+r.id+')" title="Modifier" style="color:#2563eb;font-size:18px;background:none;border:none;cursor:pointer;margin-right:8px;">&#9998;</button>'
@@ -1067,8 +1130,10 @@ function del(id) {
 // == PHOTO ==
 // Caméra intégrée : déclencheur -> recadrage direct. Aucune photo n'est écrite dans la galerie du téléphone (pas d'appareil photo natif, pas de galerie).
 var camStream = null, camTrack = null, camIC = null, camTorch = false, camBusy = false;
-function lancerPhoto() {
+function lancerPhoto(cible) {
   if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { showToast('\u26a0\ufe0f Cam\u00e9ra non disponible sur cet appareil.'); return; }
+  photoCible = (cible === 'cfg') ? 'cfg' : 'photo';
+  if (photoCible === 'cfg' && cfgArr.length >= CFG_MAX) { showToast('\u26a0\ufe0f ' + CFG_MAX + ' photos de config au maximum pour cette machine.'); return; }
   camOuvrir();
 }
 function camOuvrir() {
@@ -1182,19 +1247,49 @@ function validerCrop() {
   if (!cropInst) return;
   // Recadrage limité à PHOTO_MAX_PX : 1400 px = environ 300 dpi à 12 cm, la plus grande taille d'une photo dans le Word.
   // (Au-delà, le rapport pèse très lourd sans gain visible, et le stockage de l'appareil sature.)
+  var cfg = (photoCible === 'cfg');
   var cropped = cropInst.getCroppedCanvas({
-    maxWidth: PHOTO_MAX_PX,
-    maxHeight: PHOTO_MAX_PX,
+    maxWidth: cfg ? CFG_MAX_PX : PHOTO_MAX_PX,
+    maxHeight: cfg ? CFG_MAX_PX : PHOTO_MAX_PX,
     imageSmoothingEnabled: true,
     imageSmoothingQuality: 'high'
   });
   // Filtre de netteté appliqué APRÈS la réduction (plus rapide et plus net pour les détails fins de tête d'impression)
   var sharpened = appliquerNettete(cropped);
   var nouvellePhoto = sharpened.toDataURL('image/jpeg', PHOTO_QUALITE);
-  photosArr.push(nouvellePhoto);
-  rafraichirGaleriePhotos();
+  if (cfg) { if (cfgArr.length < CFG_MAX) cfgArr.push(nouvellePhoto); rafraichirGalerieCfg(); }
+  else { photosArr.push(nouvellePhoto); rafraichirGaleriePhotos(); }
+  photoCible = 'photo';
   annulerCrop();
 }
+// Photos de configuration (internes) : miniatures, suppression, visionneuse
+function rafraichirGalerieCfg() {
+  var gal = g('cfgGallery');
+  if (cfgArr.length === 0) { g('cfgBox').style.display = 'none'; gal.innerHTML = ''; return; }
+  g('cfgBox').style.display = 'flex';
+  gal.innerHTML = cfgArr.map(function(src, i) {
+    return '<div style="position:relative;">'
+      + '<img src="' + escHtml(src) + '" onclick="voirCfg(' + i + ')" style="height:64px;width:auto;max-width:120px;object-fit:cover;border-radius:4px;border:1px solid #6b7280;cursor:zoom-in;">'
+      + '<button type="button" onclick="supprimerUneCfg(' + i + ')" '
+      + 'style="position:absolute;top:-6px;right:-6px;background:#ef4444;color:#fff;border:none;border-radius:999px;width:18px;height:18px;font-size:11px;line-height:1;cursor:pointer;">✕</button>'
+      + '</div>';
+  }).join('');
+}
+function supprimerUneCfg(i) { cfgArr.splice(i, 1); rafraichirGalerieCfg(); }
+function voirCfg(i) {
+  if (!cfgArr[i]) return;
+  var im = g('cfgViewerImg');
+  im.style.maxWidth = '100%'; im.style.maxHeight = '100%'; im.style.width = ''; im.style.cursor = 'zoom-in';
+  im.src = cfgArr[i];
+  g('cfgViewer').style.display = 'flex';
+}
+function zoomCfg() {
+  var im = g('cfgViewerImg');
+  var zoome = im.style.width === '220%';
+  if (zoome) { im.style.width = ''; im.style.maxWidth = '100%'; im.style.maxHeight = '100%'; im.style.cursor = 'zoom-in'; }
+  else { im.style.maxWidth = 'none'; im.style.maxHeight = 'none'; im.style.width = '220%'; im.style.cursor = 'zoom-out'; }
+}
+function fermerCfg() { g('cfgViewer').style.display = 'none'; g('cfgViewerImg').removeAttribute('src'); }
 
 function appliquerNettete(srcCanvas) {
   var w = srcCanvas.width, h = srcCanvas.height;
@@ -1270,6 +1365,9 @@ function supprimerPhoto() {
   photosArr = [];
   g('photoGallery').innerHTML = '';
   g('photoBox').style.display = 'none';
+  cfgArr = [];
+  g('cfgGallery').innerHTML = '';
+  g('cfgBox').style.display = 'none';
 }
 
 // == SCANNER ==
@@ -1342,10 +1440,7 @@ function boucle() {
     det.detect(cvs).then(function(res) {
       if (!res || !res.length) return;
       if (mode==='SN') {
-        // Prendre le code le plus large (S/N est le plus grand physiquement)
-        var best=res.reduce(function(a,b){
-          return b.boundingBox.width>a.boundingBox.width?b:a;
-        });
+        var best = meilleurCodeSN(res);
         if (best.rawValue) traiter(best.rawValue);
       } else {
         // Mode PN : parcourir tous les codes détectés,
@@ -1380,6 +1475,14 @@ function boucle() {
     } catch(e) {}
     raf = requestAnimationFrame(boucle);
   }
+}
+// Mode S/N : parmi les codes vus, on garde d'abord ceux qui ressemblent à un S/N, puis le plus large.
+// (Sur une étiquette Zebra le S/N est le plus grand code ; sur une Honeywell c'est le P/N, d'où ce tri.)
+// Si aucun code ne ressemble à un S/N, on renvoie le plus large : le P/N est alors mémorisé pour l'étape 2.
+function meilleurCodeSN(res) {
+  var plusLarge = function(a, b) { return b.boundingBox.width > a.boundingBox.width ? b : a; };
+  var sn = res.filter(function(c) { return c.rawValue && extraireSN(c.rawValue); });
+  return (sn.length ? sn : res).reduce(plusLarge);
 }
 function traiter(code) {
   if (attenteChoix) return;
@@ -1441,6 +1544,7 @@ function passerPN() {
   g('rawTxt').textContent='\u2193 Pointez maintenant sur le code-barres P/N (en bas de l\'\u00e9tiquette)';
   g('rawTxt').style.color='#60a5fa';
   g('btnMan').style.display='block';
+  g('btnRefaire').style.display='block';   // si le « S/N » lu était en fait un autre code, on peut recommencer l'étape 1
   if (pnOk) {
     g('rPN').textContent='✅ '+pnOk; g('rPN').style.color='#4ade80';
     g('btnVal').disabled=false; g('btnVal').style.opacity='1';
@@ -1671,15 +1775,27 @@ function majAzUI() {
 
 // == REMARQUES : tirets automatiques ==
 // Dès qu'il y a plusieurs phrases (une par ligne), chacune commence par « - » : saisi à l'écran
-// quand on appuie sur Entrée, et appliqué à l'enregistrement et au Word. Une remarque d'une seule phrase reste sans tiret.
+// quand on appuie sur Entrée, et appliqué à l'enregistrement et au Word. Une remarque d'une seule phrase reste sans tiret,
+// SAUF quand plusieurs défauts sont constatés dans les états (cellules, tête, platen roller, test) : la liste démarre alors
+// toute seule avec « - ».
 var RE_PUCE = /^\s*[-\u2013\u2022]\s/;
 function contenuLigne(l) { return l.replace(/^\s*[-\u2013\u2022]\s*/, '').trim(); }
-function normaliserPuces(txt, nettoyer) {
+// Nombre de défauts constatés dans les états (« OK » et « - » = pas de défaut)
+function nbDefauts(e) {
+  var n = 0;
+  ['cell', 'dot', 'roll', 'imp'].forEach(function(k) { var v = e[k]; if (v && v !== 'OK' && v !== '-') n++; });
+  return n;
+}
+function nbDefautsForm() {
+  return nbDefauts({cell: g('fCell').value, dot: g('fDot').value, roll: g('fRoll').value, imp: g('fImp').value});
+}
+// forcer = plusieurs défauts constatés : même une remarque d'une seule ligne reçoit son « - »
+function normaliserPuces(txt, nettoyer, forcer) {
   var lignes = String(txt || '').split('\n');
   if (nettoyer) lignes = lignes.filter(function(l) { return contenuLigne(l) !== ''; });
   var pleines = lignes.filter(function(l) { return l.trim() !== ''; });
   if (!pleines.length) return lignes.join('\n');
-  if (pleines.length < 2) return lignes.join('\n');   // une seule ligne : on ne touche à rien
+  if (pleines.length < 2 && !forcer) return lignes.join('\n');   // une seule ligne : on ne touche à rien
   return lignes.map(function(l) {
     if (l.trim() === '' || RE_PUCE.test(l)) return l;
     return '- ' + l.replace(/^\s+/, '');
@@ -1711,8 +1827,33 @@ function remSaisie(ta, e) {
 }
 // En quittant le champ (ou après un collage) : tirets sur toutes les phrases, lignes vides retirées
 function remFin(ta) {
-  var n = normaliserPuces(ta.value, true).replace(/\s+$/, '');
+  var n = normaliserPuces(ta.value, true, nbDefautsForm() >= 2).replace(/\s+$/, '');
   if (n !== ta.value) ta.value = n;
+}
+// Plusieurs défauts dans les états : le champ Remarques démarre en liste (« - » déjà posé).
+// Si on repasse à un seul défaut et que le champ ne contient que ce « - » seul, il disparaît.
+function majPucesDefauts() {
+  var ta = g('fRem'), v = ta.value;
+  if (nbDefautsForm() >= 2) {
+    if (v.trim() === '') ta.value = '- ';
+    else { var n = normaliserPuces(v, false, true); if (n !== v) ta.value = n; }
+  } else if (/^\s*-\s*$/.test(v)) {
+    ta.value = '';
+  }
+}
+// Au toucher du champ : « - » déjà prêt si plusieurs défauts, curseur placé après lui
+function remFocus(ta) {
+  if (nbDefautsForm() >= 2 && ta.value.trim() === '') ta.value = '- ';
+  if (ta.value === '- ') setTimeout(function() { try { ta.setSelectionRange(2, 2); } catch (err) {} }, 0);
+}
+// Remarque prête pour le Word : tirets selon le nombre de lignes et de défauts de la machine
+function remTexte(r) { return normaliserPuces(r.rem, false, nbDefauts(r) >= 2); }
+// HTML de la remarque : une ligne par tiret. Texte sur plusieurs lignes : lignes respectées (un « - » au milieu d'une phrase,
+// comme dans « ZT411 - 8dots », ne coupe plus). Ligne unique : on coupe aux « - » (anciens rapports), sauf devant « 8dots ».
+function remHtmlWord(r) {
+  var t = remTexte(r);
+  if (t.indexOf('\n') !== -1) return t.split('\n').map(function(l) { return escHtml(l); }).join('<br>');
+  return escHtml(t).replace(/(^|\s)-(?!\s*\d+\s*dots)\s*/gi, '$1<br>- ').replace(/^<br>/, '');
 }
 
 // == SCAN ENCHAÎNÉ + « TOUT OK » ==
@@ -2060,6 +2201,7 @@ function resetScanUI() {
   g('rawTxt').textContent='Aucune lecture...'; g('rawTxt').style.color='#6b7280';
   g('btnVal').disabled=true; g('btnVal').style.opacity='0.4';
   g('btnMan').style.display='none';
+  g('btnRefaire').style.display='none';
 }
 function filtreSugg(f) {
   f=(f||'').toUpperCase();
@@ -2125,7 +2267,8 @@ function identModele(pn) {
   if(/^P[CDMX]\d/.test(t)){
     if(t.startsWith('PC42')) return 'PC42t - 8dots';
     if(t.startsWith('PD45')) return 'PD45S - 8dots';
-    if(t.startsWith('PM43')) return 'PM43 - 8dots';
+    // PM43CA… = PM43c (compacte) ; PM43A… = PM43. Résolution non décodée (203 dpi supposé) : pour un P/N en 300 dpi, mémoriser le modèle voulu dans la base P/N.
+    if(t.startsWith('PM43')) return /^PM43C/.test(t) ? 'PM43c - 8dots' : 'PM43 - 8dots';
     if(t.startsWith('PX94')) return 'PX940V - 12dots';
     return basePNModele(t);
   }
@@ -2233,7 +2376,7 @@ function construireArchive() {
     equipements: data.map(function(r) {
       var base = Object.assign({}, r, (r.aFaire && r.prev) ? r.prev : {});
       base.nonVu = r.aFaire ? Math.min(99, (r.nonVu || 0) + 1) : 0; // nombre de préventives consécutives sans la voir
-      base.aFaire = false; base.prev = null; base.photos = [];
+      base.aFaire = false; base.prev = null; base.photos = []; base.cfg = [];   // l'archive reste légère : photos et configs vont dans le Word et le fichier « Configs »
       return base;
     })
   };
@@ -2250,6 +2393,63 @@ function sauverHistorique(archive) {
     catch(e) { if (liste.length <= 1) break; liste.pop(); }
   }
   return false;
+}
+// == FICHIER « CONFIGS » (interne) ==
+// Document séparé du rapport client : une page par imprimante avec la photo de son étiquette de configuration,
+// à garder à la place des étiquettes papier. Jamais joint au Word du client.
+// Dimensions d'un JPEG lues dans son en-tête (pour garder les proportions dans Word sans attendre le chargement de l'image)
+function dimsJPEG(dataUrl) {
+  try {
+    var b64 = dataUrl.slice(dataUrl.indexOf(',') + 1);
+    var bin = atob(b64.slice(0, 40000));   // les dimensions sont dans les premiers Ko
+    var i = 2;
+    while (i + 9 < bin.length) {
+      if (bin.charCodeAt(i) !== 0xFF) { i++; continue; }
+      var m = bin.charCodeAt(i + 1);
+      if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) {
+        return { h: bin.charCodeAt(i + 5) * 256 + bin.charCodeAt(i + 6), w: bin.charCodeAt(i + 7) * 256 + bin.charCodeAt(i + 8) };
+      }
+      i += 2 + bin.charCodeAt(i + 2) * 256 + bin.charCodeAt(i + 3);
+    }
+  } catch (e) {}
+  return null;
+}
+// Retourne le Blob du fichier Configs, ou null s'il n'y a aucune photo de configuration
+function construireAnnexeConfigs(site, interv, date) {
+  var liste = data.filter(function(r) { return r.cfg && r.cfg.length; });
+  if (!liste.length) return null;
+  var MAXW = 600, MAXH = 820;   // px (96 dpi) : environ 15,9 x 21,7 cm, tient sur une page A4 portrait avec l'en-tête
+  var h = '<html lang="fr" xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:w="urn:schemas-microsoft-com:office:word" xmlns="http://www.w3.org/TR/REC-html40">'
+    + '<head><meta charset="utf-8"><meta http-equiv="Content-Language" content="fr"><title>Configs MDS</title><style>'
+    + '@page WordSection1{size:21cm 29.7cm;margin:1.5cm;mso-page-orientation:portrait;}div.WordSection1{page:WordSection1;}'
+    + 'body{font-family:Arial,sans-serif;font-size:10pt;color:#222;mso-ansi-language:FR}'
+    + '</style></head><body><div class="WordSection1">'
+    + '<h1 style="color:#0d1f8c;font-size:16pt;margin:0 0 4pt;">Étiquettes de configuration — ' + escHtml(site) + '</h1>'
+    + '<p style="margin:0 0 4pt;">Date : ' + escHtml(date) + ' &nbsp;·&nbsp; Intervenant : ' + escHtml(interv) + ' &nbsp;·&nbsp; ' + liste.length + ' imprimante' + (liste.length > 1 ? 's' : '') + '</p>'
+    + '<p style="margin:0 0 10pt;color:#b91c1c;font-weight:bold;">Document INTERNE MDS — à ne pas transmettre au client.</p>';
+  liste.forEach(function(r, n) {
+    h += '<div style="' + (n > 0 ? 'page-break-before:always;' : '') + '">'
+      + '<h2 style="color:#0d1f8c;font-size:13pt;margin:0 0 4pt;">' + escHtml(r.modele || 'Imprimante') + ' — S/N ' + escHtml(r.serial || '?') + '</h2>'
+      + '<p style="margin:0 0 6pt;">' + (r.zone ? 'Zone : ' + escHtml(r.zone) + ' &nbsp;·&nbsp; ' : '') + (r.lieu ? 'Lieu : ' + escHtml(r.lieu) + ' &nbsp;·&nbsp; ' : '') + (r.ip ? 'IP : ' + escHtml(r.ip) : '') + '</p>';
+    r.cfg.forEach(function(src, k) {
+      var d = dimsJPEG(src), w = MAXW, hh = null;
+      if (d && d.w > 0 && d.h > 0) {
+        var s = Math.min(MAXW / d.w, MAXH / d.h, 1.6);   // jamais agrandi de plus de 1,6x
+        w = Math.round(d.w * s); hh = Math.round(d.h * s);
+      }
+      h += '<p style="margin:0 0 8pt;"><img src="' + src + '" width="' + w + '"' + (hh ? ' height="' + hh + '"' : '') + ' style="width:' + w + 'px;' + (hh ? 'height:' + hh + 'px;' : '') + 'border:1px solid #9ca3af;"></p>';
+    });
+    h += '</div>';
+  });
+  h += '</div></body></html>';
+  return new Blob(['﻿' + h], {type: 'application/msword'});
+}
+function telechargerBlob(blob, nom) {
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = nom;
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 5000);
 }
 function telechargerJSON(obj, nom) {
   var blob = new Blob([JSON.stringify(obj, null, 2)], {type:'application/json'});
@@ -2355,7 +2555,7 @@ function repartirDe(c) {
     var prev = { cell: e.cell, dot: e.dot, roll: e.roll, imp: e.imp, gen: e.gen, rem: e.rem };
     e.id = idUnique();
     e.cell = 'OK'; e.dot = 'OK'; e.roll = 'OK'; e.imp = 'OK'; e.gen = 'OK'; e.rem = '';
-    e.photos = []; e.aFaire = true; e.prev = prev;
+    e.photos = []; e.cfg = []; e.aFaire = true; e.prev = prev;
     nouveau.push(e);
   });
   if (!nouveau.length) { showToast('\u26a0\ufe0f Aucune machine dans ce rapport.'); return; }
@@ -2620,6 +2820,12 @@ function extraireSN(b) {
   if(/^P1(ZT|ZD|ZM)/i.test(u)) return null;
   if(/^P(ZT|ZD|ZM)/i.test(u))  return null;
   if(/^(ZT|ZD|ZM)\d{4}/i.test(u)) return null;
+  // Références Honeywell/Intermec (ex. PM43CA1130040202, PC43T…, PD45…, PX940…) : jamais un S/N.
+  // Sans cette exclusion, ces 16 caractères passaient pour un S/N « alphanumérique générique » (règle plus bas).
+  if(/^P[CDMX]\d{2}/i.test(u)) return null;
+  // Références SATO reconnues (WW…/WD…) et P/N enregistrés dans la base de l'utilisateur : jamais un S/N
+  if(/^W[WD]/i.test(u) && identModele(u)) return null;
+  if(basePNModele(u)) return null;
   // S/N avec préfixe S
   if(u.charAt(0)==='S'&&t.length>=7&&t.length<=22&&/^[A-Z0-9]{5,20}$/i.test(t.slice(1)))return t.slice(1);
   // S/N format Zebra lettre-chiffre-lettre-chiffres
@@ -2676,6 +2882,9 @@ function exportWord() {
   var date  = g('hDate').value||today();
   var logo  = g('logoImg').src;
   var lignes='', photos='';
+  // Fichier « Configs » interne (photos des étiquettes de configuration) : construit AVANT la remise à zéro, téléchargé juste après les deux autres
+  var annexe = construireAnnexeConfigs(site, interv, date);
+  if (annexe) setTimeout(function(){ telechargerBlob(annexe, 'Configs_INTERNE_' + site.replace(/[^a-z0-9]/gi,'_') + '_' + date + '.doc'); }, 1800);
   // Grouper par zone comme dans l'app
   var grpZ={}, ordreZ=[];
   lignesData.forEach(function(r){
@@ -2698,7 +2907,7 @@ function exportWord() {
       var etat = function(v){ return nv ? '-' : (v||'-'); };
       var remCell;
       if (nv) remCell = '<b style="color:#b45309;">Non vu / non trouv\u00e9</b>';
-      else if (r.rem) remCell = escHtml(normaliserPuces(r.rem)).replace(/(^|\s)-\s*/g, '$1<br>- ').replace(/^<br>/, '');
+      else if (r.rem) remCell = remHtmlWord(r);
       else if (pbEtat(r)) remCell = '';
       else remCell = '<span style="color:#64748b;">Rien \u00e0 signaler</span>';
       lignes+='<tr>'
@@ -2775,7 +2984,7 @@ function exportWord() {
   // Nombre de lignes estimé de la remarque (une ligne par « - » et par ~85 caractères)
   function nbLignesRem(r) {
     if (!r.rem) return 1;
-    return normaliserPuces(r.rem).split(/(?:^|\s)-\s*/).filter(Boolean).reduce(function(n, seg){ return n + Math.max(1, Math.ceil(seg.length / 85)); }, 0) || 1;
+    return remTexte(r).split(/(?:^|\s)-\s*/).filter(Boolean).reduce(function(n, seg){ return n + Math.max(1, Math.ceil(seg.length / 85)); }, 0) || 1;
   }
   function estCompacte(r) { return r.photos.length === 1 && nbLignesRem(r) <= 4; }
 
@@ -2785,7 +2994,7 @@ function exportWord() {
 
     function buildFiche(r, compact) {
       var clr = r.gen==='Voir Rem' ? 'color:#dc2626;font-weight:bold' : '';
-      var remHtml = r.rem ? escHtml(normaliserPuces(r.rem)).replace(/(^|\s)-\s*/g, '$1<br>- ').replace(/^<br>/, '') : 'Rien à signaler';
+      var remHtml = r.rem ? remHtmlWord(r) : 'Rien à signaler';
       // Version compacte (4 par page) : marges et polices un peu réduites
       var hdrPad = compact ? '3pt 6pt' : '5pt 8pt', hdrFont = compact ? '9.5pt' : '10pt';
       var snPad  = compact ? '2pt 6pt' : '4pt 8pt';
@@ -3004,7 +3213,7 @@ function exportWord() {
     // Tableau et compteur
     majTab();
 
-    showToast('✅ Export réussi — Application réinitialisée.');
+    showToast('✅ Export réussi — Application réinitialisée.' + (annexe ? ' Fichier « Configs » interne téléchargé aussi.' : ''));
   }, 500);
 }
 
