@@ -271,16 +271,11 @@
       <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H8a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
       Partager mon rapport
     </button>
-    <button type="button" onclick="g('rapportFileInput').click()" class="text-xs text-gray-500 underline flex items-center gap-1">
+    <button type="button" onclick="g('importFichiers').click()" class="text-xs text-gray-500 underline flex items-center gap-1">
       <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0L8 8m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
-      Importer un rapport
+      Importer rapport + configs
     </button>
-    <input type="file" id="rapportFileInput" accept=".json" style="display:none;" onchange="importerRapportJSON(this.files[0]); this.value='';">
-    <button type="button" onclick="g('libFichier').click()" class="text-xs text-gray-500 underline flex items-center gap-1">
-      <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="M12 16V4m0 0L8 8m4-4l4 4M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>
-      Importer des configs
-    </button>
-    <input type="file" id="libFichier" accept=".html,text/html" style="display:none;" onchange="libImporter(this.files[0]); this.value='';">
+    <input type="file" id="importFichiers" accept=".json,.html,application/json,text/html" multiple style="display:none;" onchange="importerFichiers(this.files); this.value='';">
   </div>
   <button type="button" onclick="exportWord()" class="bp font-bold text-sm px-6 py-2.5 rounded shadow flex items-center gap-2">
     <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
@@ -530,11 +525,13 @@ window.addEventListener('scroll', majBoutonsScroll, { passive: true });
 window.addEventListener('resize', majBoutonsScroll);
 
 // == TOAST ==
+var toastTimer = null;
 function showToast(msg) {
   var t = g('toast');
   t.textContent = msg;
   t.classList.add('show');
-  setTimeout(function(){ t.classList.remove('show'); }, 3000);
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.classList.remove('show'); }, Math.min(7000, Math.max(3000, String(msg).length * 50))); // message long = affiché plus longtemps
 }
 
 // == DONNÉES ==
@@ -557,7 +554,7 @@ var MODELES = [
   'ZT620 - 8dots','ZT620 - 12dots','ZT630 - 8dots','ZD220 - 8dots','ZD230 - 8dots',
   'ZD420 - 8dots','ZD420 - 12dots','ZD421 - 8dots','ZD421 - 12dots','ZD620 - 8dots','ZD620 - 12dots','ZD621 - 8dots','ZD621 - 12dots','ZM400 - 8dots','ZM600 - 8dots',
   'ZQ230 - 8dots','ZQ300 - 8dots','ZQ600 - 8dots','ZQ600 - 12dots','S4M+ - 8dots','S4M+ - 12dots',
-  'PM42 - 8dots','PM43 - 8dots','PM43c - 8dots','PM45 - 8dots','PD43 - 8dots','PD45 - 8dots',
+  'PM42 - 8dots','PM43 - 8dots','PM43 - 12dots','PM43c - 8dots','PM43c - 12dots','PM45 - 8dots','PD43 - 8dots','PD45 - 8dots',
   'PC43t - 8dots','PF4i - 8dots','PF4i - 12dots','B-EX4T1 - 8dots','B-SA4TM - 8dots','PX4ie - 8dots',
   'CAB A4+ - 8dots','CAB A4+ - 12dots','CAB A6+ - 8dots','CAB A6+ - 12dots','CAB A8+ - 8dots',
   'CAB EOS1 - 8dots','CAB EOS2 - 8dots','CAB EOS5 - 8dots','CAB MACH4 - 8dots','CAB SQUIX 4 - 8dots','CAB SQUIX 6 - 8dots',
@@ -1609,71 +1606,73 @@ function libAttendre(fin, essais) {
   if ((!libOccupe && !libDemande) || essais > 100) { fin(); return; }
   setTimeout(function() { libAttendre(fin, essais + 1); }, 150);
 }
-// Appelée à chaque export : recrée le fichier « Mes configs » (toutes les imprimantes), seulement s'il y a du nouveau
-function libExporter() {
-  if (!libDB || !libListe.length || libSauvegardeAJour()) return;
+// Crée le fichier « Mes configs ».
+// - Sans option (appelée à chaque export) : toutes les imprimantes, seulement s'il y a du nouveau.
+// - Avec opt = { sns: {S/N: 1}, nom: 'fichier.html', fin: function(n) {} } (partage avec un collègue) : seulement ces imprimantes,
+//   toujours recréé, sans toucher à la sauvegarde complète ; fin(n) reçoit le nombre de fiches écrites (0 = rien téléchargé).
+function libExporter(opt) {
+  function fini(n) { if (opt && opt.fin) opt.fin(n); }
+  if (!libDB || !libListe.length || (!opt && libSauvegardeAJour())) { fini(0); return; }
   libToutesImages(function(imgs) {
-    if (!imgs) return;
+    if (!imgs) { fini(0); return; }
     var items = [];
     libListe.forEach(function(m) {
+      if (opt && opt.sns && !opt.sns[m.sn]) return;
       var im = imgs[m.sn];
       if (!Array.isArray(im) || !im.length) return;
       items.push({ sn: m.sn, modele: m.modele, marque: m.marque, site: m.site, zone: m.zone, lieu: m.lieu, ip: m.ip, date: m.date, sig: m.sig, empreinte: m.empreinte, vignette: m.vignette, images: im });
     });
-    if (!items.length) return;
+    if (!items.length) { fini(0); return; }
     var json = JSON.stringify({ app: 'MDS-configs', version: 1, date: today(), items: items }).replace(/</g, '\\u003c');
     var blob = new Blob([libPageHTML(json)], { type: 'text/html;charset=utf-8' });
-    telechargerBlob(blob, 'Mes_configs_MDS_' + today() + '.html');
-    try { localStorage.setItem('mds_lib_bak', libEtat()); } catch(e) {}
+    telechargerBlob(blob, (opt && opt.nom) || 'Mes_configs_MDS_' + today() + '.html');
+    if (!opt) { try { localStorage.setItem('mds_lib_bak', libEtat()); } catch(e) {} }
+    fini(items.length);
   });
 }
-function libImporter(f) {
-  if (!f) return;
-  if (!libDB) { showToast('⚠️ Stockage indisponible.'); return; }
-  var rd = new FileReader();
-  rd.onerror = function() { showToast('⚠️ Lecture du fichier impossible.'); };
-  rd.onload = function() {
-    var pkg = null;
-    try {
-      var t = String(rd.result), marque = '<scr' + 'ipt type="application/json" id="mdsLib">';
-      var a = t.indexOf(marque), b = a < 0 ? -1 : t.indexOf('<\/script>', a + marque.length);
-      if (a >= 0 && b > a) pkg = JSON.parse(t.slice(a + marque.length, b));
-    } catch(e) { pkg = null; }
-    if (!pkg || pkg.app !== 'MDS-configs' || !Array.isArray(pkg.items)) { showToast('⚠️ Ce fichier n\'est pas une bibliothèque « Mes configs ».'); return; }
-    function tx(v, n) { return typeof v === 'string' ? v.slice(0, n) : ''; }
-    var lot = [];
-    pkg.items.slice(0, 5000).forEach(function(it) {
-      if (!it || typeof it !== 'object') return;
-      var sn = tx(it.sn, 60).trim().toUpperCase();
-      var im = (Array.isArray(it.images) ? it.images : []).filter(photoOk).slice(0, CFG_MAX);
-      if (!sn || !im.length) return;
-      lot.push({
-        meta: { sn: sn, modele: tx(it.modele, 80), marque: tx(it.marque, 40), site: tx(it.site, 80), zone: tx(it.zone, 80), lieu: tx(it.lieu, 80), ip: tx(it.ip, 40),
-          date: /^\d{4}-\d{2}-\d{2}$/.test(it.date || '') ? it.date : '', sig: tx(it.sig, 40), empreinte: tx(it.empreinte, 300), n: im.length,
-          taille: im.reduce(function(s, x) { return s + Math.round(x.length * 0.75); }, 0), vignette: photoOk(it.vignette) ? it.vignette : im[0] },
-        images: im
-      });
+// Relit un fichier « Mes configs » (texte HTML). fin(ok, message) est appelé une seule fois, une fois l'écriture terminée.
+// Appelée par importerFichiers() (import unique rapport + configs).
+function libImporterTexte(t, fin) {
+  if (!libDB) { fin(false, '⚠️ Stockage indisponible.'); return; }
+  var pkg = null;
+  try {
+    var marque = '<scr' + 'ipt type="application/json" id="mdsLib">';
+    var a = t.indexOf(marque), b = a < 0 ? -1 : t.indexOf('<\/script>', a + marque.length);
+    if (a >= 0 && b > a) pkg = JSON.parse(t.slice(a + marque.length, b));
+  } catch(e) { pkg = null; }
+  if (!pkg || pkg.app !== 'MDS-configs' || !Array.isArray(pkg.items)) { fin(false, '⚠️ Ce fichier n\'est pas une bibliothèque « Mes configs ».'); return; }
+  function tx(v, n) { return typeof v === 'string' ? v.slice(0, n) : ''; }
+  var lot = [];
+  pkg.items.slice(0, 5000).forEach(function(it) {
+    if (!it || typeof it !== 'object') return;
+    var sn = tx(it.sn, 60).trim().toUpperCase();
+    var im = (Array.isArray(it.images) ? it.images : []).filter(photoOk).slice(0, CFG_MAX);
+    if (!sn || !im.length) return;
+    lot.push({
+      meta: { sn: sn, modele: tx(it.modele, 80), marque: tx(it.marque, 40), site: tx(it.site, 80), zone: tx(it.zone, 80), lieu: tx(it.lieu, 80), ip: tx(it.ip, 40),
+        date: /^\d{4}-\d{2}-\d{2}$/.test(it.date || '') ? it.date : '', sig: tx(it.sig, 40), empreinte: tx(it.empreinte, 300), n: im.length,
+        taille: im.reduce(function(s, x) { return s + Math.round(x.length * 0.75); }, 0), vignette: photoOk(it.vignette) ? it.vignette : im[0] },
+      images: im
     });
-    var i = 0, ajoutes = 0, deja = 0;
-    (function suite() {
-      if (i >= lot.length) {
-        libTrier();
-        showToast('📥 ' + ajoutes + ' config' + (ajoutes > 1 ? 's' : '') + ' importée' + (ajoutes > 1 ? 's' : '') + (deja ? ' · ' + deja + ' déjà à jour' : '') + '.');
-        return;
+  });
+  var i = 0, ajoutes = 0, deja = 0;
+  (function suite() {
+    if (i >= lot.length) {
+      libTrier();
+      fin(true, 'Configs : ' + ajoutes + ' importée' + (ajoutes > 1 ? 's' : '') + (deja ? ' (' + deja + ' déjà à jour)' : ''));
+      return;
+    }
+    var x = lot[i++], ex = libMeta(x.meta.sn);
+    if (ex && (ex.date || '') >= x.meta.date) { deja++; suite(); return; } // la version du téléphone est aussi récente : on la garde
+    libEcrire(x.meta, x.images, function(ok) {
+      if (ok) {
+        ajoutes++;
+        var k = libListe.findIndex(function(m) { return m.sn === x.meta.sn; });
+        if (k >= 0) libListe[k] = x.meta; else libListe.push(x.meta);
       }
-      var x = lot[i++], ex = libMeta(x.meta.sn);
-      if (ex && (ex.date || '') >= x.meta.date) { deja++; suite(); return; } // la version du téléphone est aussi récente : on la garde
-      libEcrire(x.meta, x.images, function(ok) {
-        if (ok) {
-          ajoutes++;
-          var k = libListe.findIndex(function(m) { return m.sn === x.meta.sn; });
-          if (k >= 0) libListe[k] = x.meta; else libListe.push(x.meta);
-        }
-        suite();
-      });
-    })();
-  };
-  rd.readAsText(f);
+      suite();
+    });
+  })();
 }
 
 function appliquerNettete(srcCanvas) {
@@ -2652,8 +2651,13 @@ function identModele(pn) {
   if(/^P[CDMX]\d/.test(t)){
     if(t.startsWith('PC42')) return 'PC42t - 8dots';
     if(t.startsWith('PD45')) return 'PD45S - 8dots';
-    // PM43CA… = PM43c (compacte) ; PM43A… = PM43. Résolution non décodée (203 dpi supposé) : pour un P/N en 300 dpi, mémoriser le modèle voulu dans la base P/N.
-    if(t.startsWith('PM43')) return /^PM43C/.test(t) ? 'PM43c - 8dots' : 'PM43 - 8dots';
+    // PM43CA… = PM43c (compacte) ; PM43A… = PM43.
+    // Résolution = chiffre juste avant les 2 derniers chiffres de la référence (tête montée d'usine) :
+    // …202 = 203 dpi (8 dots) ; …300 / …302 = 300 dpi (12 dots). Autre valeur : 203 dpi supposé.
+    if(t.startsWith('PM43')) {
+      var rPM = t.match(/\d(?=\d{2}$)/);
+      return (/^PM43C/.test(t) ? 'PM43c' : 'PM43') + ' - ' + (rPM && rPM[0] === '3' ? '12dots' : '8dots');
+    }
     if(t.startsWith('PX94')) return 'PX940V - 12dots';
     return basePNModele(t);
   }
@@ -2678,7 +2682,8 @@ function identModele(pn) {
   // Base personnalisée : modèles ajoutés manuellement par l'utilisateur (P/N hors formats connus)
   var bpn = basePNModele(t);
   if(bpn) return bpn;
-  if(t.indexOf('-')!==-1&&t.length>=8)return t;
+  // P/N inconnu : on NE le recopie PAS tel quel comme « modèle » (ancien repli) ; le scan affiche « P/N non reconnu »
+  // et propose de choisir le modèle puis de le mémoriser dans la base P/N, pour qu'il soit reconnu aux scans suivants.
   return null;
 }
 
@@ -2907,83 +2912,135 @@ function repartirDe(c) {
 
 // == PARTAGE DE RAPPORT ENTRE TECHNICIENS (fusion manuelle, hors ligne) ==
 // Exporte toutes les données du rapport en cours dans un fichier JSON téléchargeable
+// Si des étiquettes de config existent, elles partent dans un 2e fichier (« Mes configs », compressé, uniquement les imprimantes de ce rapport)
+// et le rapport n'en contient plus : fichiers légers. Le collègue importe les deux d'un coup avec « Importer rapport + configs ».
 function exporterRapportJSON() {
   if (!data.length) { showToast('⚠️ Tableau vide — rien à partager.'); return; }
-  var contenu = {
-    _app: 'MDS Maintenance',
-    header: {
-      site: g('hSite').value, interv: g('hInterv').value, date: g('hDate').value
-    },
-    equipements: data
-  };
-  telechargerJSON(contenu, 'Rapport_partage_' + (g('hSite').value || 'site').replace(/[^a-z0-9]/gi,'_') + '_' + today() + '.json');
-  showToast('✅ Fichier de partage téléchargé — envoyez-le à votre collègue.');
+  var nomSite = (g('hSite').value || 'site').replace(/[^a-z0-9]/gi,'_'), sns = {};
+  data.forEach(function(r) { var sn = String(r.serial || '').trim().toUpperCase(); if (sn) sns[sn] = 1; });
+  // Une étiquette n'est retirée du rapport que si la bibliothèque (donc le fichier configs) en garde exactement les mêmes photos.
+  function dansBibli(r) { var m = libMeta(String(r.serial || '').trim().toUpperCase()); return !!m && m.sig === sigCf(r); }
+  function envoyerRapport(sansCfg) {
+    telechargerJSON({
+      _app: 'MDS Maintenance',
+      header: { site: g('hSite').value, interv: g('hInterv').value, date: g('hDate').value },
+      equipements: sansCfg ? data.map(function(r) { return (r.cfg && r.cfg.length && dansBibli(r)) ? Object.assign({}, r, { cfg: [] }) : r; }) : data
+    }, 'Rapport_partage_' + nomSite + '_' + today() + '.json');
+  }
+  var avecCfg = data.some(function(r) { return r.cfg && r.cfg.length; }) || libListe.some(function(m) { return sns[m.sn]; });
+  if (!avecCfg || !libDB) {
+    envoyerRapport(false);
+    showToast('✅ Fichier de partage téléchargé — envoyez-le à votre collègue.');
+    return;
+  }
+  libSynchro(); // les étiquettes du rapport rejoignent la bibliothèque avant d'en extraire les fiches à partager
+  libAttendre(function() {
+    libExporter({ sns: sns, nom: 'Configs_partagees_' + nomSite + '_' + today() + '.html', fin: function(n) {
+      envoyerRapport(n > 0); // si le fichier configs n'a pas pu être créé, les photos restent dans le rapport : rien n'est perdu
+      showToast(n > 0 ? '✅ Rapport + configs téléchargés — envoyez les 2 fichiers à votre collègue.' : '✅ Fichier de partage téléchargé — envoyez-le à votre collègue.');
+    } });
+  });
 }
 
-// Importe un fichier JSON d'un autre technicien et fusionne avec les données locales.
+// Machine reçue qui remplace la nôtre : on garde notre id, et notre étiquette de config si le rapport reçu n'en contient pas (il est allégé, les configs viennent dans leur fichier).
+function fusionnerRecu(recu, ancien) {
+  var c = Object.assign({}, recu, { id: ancien.id });
+  if ((!c.cfg || !c.cfg.length) && ancien.cfg && ancien.cfg.length) c.cfg = ancien.cfg.slice();
+  return c;
+}
+
+// Importe le contenu JSON d'un rapport d'un autre technicien et le fusionne avec les données locales.
 // En cas de doublon de S/N, demande confirmation pour chaque conflit.
-function importerRapportJSON(file) {
-  if (!file) return;
-  if (file.size > 30 * 1024 * 1024) { showToast('\u274c Fichier trop volumineux (max 30 Mo).'); return; }
-  var reader = new FileReader();
-  reader.onload = function(e) {
-    var contenu;
-    try { contenu = JSON.parse(e.target.result); } catch(err) {
-      showToast('❌ Fichier invalide — impossible de le lire.');
-      return;
+// fin(ok, message) est appelé une seule fois, à la fin. Appelée par importerFichiers() (import unique rapport + configs).
+function importerRapportTexte(texte, fin) {
+  if (texte.length > 30 * 1024 * 1024) { fin(false, '❌ Fichier trop volumineux (max 30 Mo).'); return; }
+  var contenu;
+  try { contenu = JSON.parse(texte); } catch(err) {
+    fin(false, '❌ Fichier invalide — impossible de le lire.');
+    return;
+  }
+  if (!contenu || !Array.isArray(contenu.equipements)) {
+    fin(false, '❌ Ce fichier ne correspond pas à un rapport MDS valide.');
+    return;
+  }
+  // Rapport à deux : ajouter le nom de l'autre technicien à l'en-tête
+  var autre = txt(contenu.header && contenu.header.interv, 80).trim();
+  if (autre) {
+    var actuel = g('hInterv').value.trim();
+    if (!actuel) choisirInterv(autre);
+    else if (actuel.toLowerCase().indexOf(autre.toLowerCase()) === -1 && autre.toLowerCase().indexOf(actuel.toLowerCase()) === -1) {
+      // Cherche d'abord une option existante qui contient les deux noms (ex : « Pascal CARTON / Benoît BRACKMAN »)
+      var opts = Array.prototype.map.call(g('hInterv').options, function(o){ return o.value; });
+      var deux = opts.filter(function(v){ return v.toLowerCase().indexOf(actuel.toLowerCase()) !== -1 && v.toLowerCase().indexOf(autre.toLowerCase()) !== -1; })[0];
+      choisirInterv(deux || (actuel + ' / ' + autre));
     }
-    if (!contenu || !Array.isArray(contenu.equipements)) {
-      showToast('❌ Ce fichier ne correspond pas à un rapport MDS valide.');
-      return;
-    }
-    // Rapport à deux : ajouter le nom de l'autre technicien à l'en-tête
-    var autre = txt(contenu.header && contenu.header.interv, 80).trim();
-    if (autre) {
-      var actuel = g('hInterv').value.trim();
-      if (!actuel) choisirInterv(autre);
-      else if (actuel.toLowerCase().indexOf(autre.toLowerCase()) === -1 && autre.toLowerCase().indexOf(actuel.toLowerCase()) === -1) {
-        // Cherche d'abord une option existante qui contient les deux noms (ex : « Pascal CARTON / Benoît BRACKMAN »)
-        var opts = Array.prototype.map.call(g('hInterv').options, function(o){ return o.value; });
-        var deux = opts.filter(function(v){ return v.toLowerCase().indexOf(actuel.toLowerCase()) !== -1 && v.toLowerCase().indexOf(autre.toLowerCase()) !== -1; })[0];
-        choisirInterv(deux || (actuel + ' / ' + autre));
-      }
-      save();
-    }
-    var ajoutes = 0, remplaces = 0, ignores = 0;
-    contenu.equipements.slice(0, 2000).forEach(function(eqBrut) {
-      var eq = normaliserEquip(eqBrut);
-      if (!eq) return;
-      var idxExist = data.findIndex(function(r){ return r.serial && eq.serial && r.serial.trim().toUpperCase() === eq.serial.trim().toUpperCase(); });
-      if (idxExist === -1) {
-        // Pas de conflit : ajout direct avec un nouvel id local
-        var copie = Object.assign({}, eq, { id: idUnique() });
-        data.push(copie);
-        ajoutes++;
-      } else if (eq.aFaire) {
-        ignores++; // la machine n'a pas été contrôlée chez l'autre technicien : on garde la nôtre
-      } else if (data[idxExist].aFaire) {
-        data[idxExist] = Object.assign({}, eq, { id: data[idxExist].id }); // pas encore contrôlée chez nous : on prend le résultat reçu
+    save();
+  }
+  var ajoutes = 0, remplaces = 0, ignores = 0;
+  contenu.equipements.slice(0, 2000).forEach(function(eqBrut) {
+    var eq = normaliserEquip(eqBrut);
+    if (!eq) return;
+    var idxExist = data.findIndex(function(r){ return r.serial && eq.serial && r.serial.trim().toUpperCase() === eq.serial.trim().toUpperCase(); });
+    if (idxExist === -1) {
+      // Pas de conflit : ajout direct avec un nouvel id local
+      var copie = Object.assign({}, eq, { id: idUnique() });
+      data.push(copie);
+      ajoutes++;
+    } else if (eq.aFaire) {
+      ignores++; // la machine n'a pas été contrôlée chez l'autre technicien : on garde la nôtre
+    } else if (data[idxExist].aFaire) {
+      data[idxExist] = fusionnerRecu(eq, data[idxExist]); // pas encore contrôlée chez nous : on prend le résultat reçu
+      remplaces++;
+    } else {
+      // Conflit de S/N : demander à l'utilisateur quoi faire
+      var existant = data[idxExist];
+      var msg = 'S/N en double : ' + eq.serial + '\n\n'
+        + 'Déjà présent : ' + (existant.modele||'-') + ' (' + (existant.zone||'sans zone') + ')\n'
+        + 'Dans l\'import : ' + (eq.modele||'-') + ' (' + (eq.zone||'sans zone') + ')\n\n'
+        + 'OK = remplacer par celle importée\nAnnuler = garder la mienne';
+      if (confirm(msg)) {
+        data[idxExist] = fusionnerRecu(eq, existant);
         remplaces++;
       } else {
-        // Conflit de S/N : demander à l'utilisateur quoi faire
-        var existant = data[idxExist];
-        var msg = 'S/N en double : ' + eq.serial + '\n\n'
-          + 'Déjà présent : ' + (existant.modele||'-') + ' (' + (existant.zone||'sans zone') + ')\n'
-          + 'Dans l\'import : ' + (eq.modele||'-') + ' (' + (eq.zone||'sans zone') + ')\n\n'
-          + 'OK = remplacer par celle importée\nAnnuler = garder la mienne';
-        if (confirm(msg)) {
-          data[idxExist] = Object.assign({}, eq, { id: existant.id });
-          remplaces++;
-        } else {
-          ignores++;
-        }
+        ignores++;
       }
-    });
-    save(); majTab();
-    showToast('✅ Import terminé : ' + ajoutes + ' ajouté(s), ' + remplaces + ' remplacé(s), ' + ignores + ' conservé(s).');
-  };
-  reader.onerror = function() { showToast('\u274c Lecture du fichier impossible.'); };
-  reader.readAsText(file);
+    }
+  });
+  save(); majTab();
+  fin(true, 'Rapport : ' + ajoutes + ' ajouté(s), ' + remplaces + ' remplacé(s), ' + ignores + ' conservé(s)');
+}
+
+// Import unique : un rapport partagé (.json) et/ou un fichier « Mes configs » (.html), choisis ensemble ou séparément.
+// Le type est reconnu d'après le contenu et non d'après le nom (WhatsApp renomme parfois les fichiers).
+// Les fichiers sont traités l'un après l'autre (les conflits de S/N demandent une confirmation) puis un seul message résume le tout.
+function importerFichiers(sel) {
+  var fichiers = Array.prototype.slice.call(sel || [], 0, 6);
+  if (!fichiers.length) return;
+  function estHtml(f) { return /\.html?$/i.test(f.name || ''); }
+  fichiers.sort(function(a, b) { return (estHtml(a) ? 1 : 0) - (estHtml(b) ? 1 : 0); }); // rapport d'abord, configs ensuite
+  var bilan = [], i = 0;
+  function suite() {
+    if (i >= fichiers.length) {
+      var reussis = bilan.filter(function(r) { return r.ok; }).length;
+      showToast((reussis ? '✅ Import terminé — ' : '') + bilan.map(function(r) { return r.msg; }).join(' · '));
+      return;
+    }
+    var f = fichiers[i++], clos = false;
+    function fin(ok, msg) { if (clos) return; clos = true; bilan.push({ ok: ok, msg: msg }); suite(); }
+    if (f.size > 60 * 1024 * 1024) { fin(false, '❌ Fichier trop volumineux (max 60 Mo).'); return; }
+    var rd = new FileReader();
+    rd.onerror = function() { fin(false, '❌ Lecture du fichier impossible.'); };
+    rd.onload = function() {
+      try {
+        var t = String(rd.result).replace(/^﻿/, '');
+        if (/^\s*\{/.test(t) || /\.json$/i.test(f.name || '')) importerRapportTexte(t, fin);
+        else if (t.indexOf('id="mdsLib"') >= 0) libImporterTexte(t, fin);
+        else fin(false, '⚠️ Fichier non reconnu (' + String(f.name || '').slice(0, 40) + ').');
+      } catch(e) { fin(false, '❌ Import impossible : fichier illisible.'); }
+    };
+    rd.readAsText(f);
+  }
+  suite();
 }
 
 // Génère le JSON prêt à coller dans basepn-partagee.json et l'affiche dans la modale
